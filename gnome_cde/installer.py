@@ -124,18 +124,24 @@ def is_dark():
 
 
 def current():
-    """Palette et panneau installés ; palette None si le thème est absent."""
+    """Choix installés ; palette None si le thème est absent."""
     state = _read_state(_paths())
-    return {"palette": state.get("palette"), "panel": state.get("panel", False)}
+    return {"palette": state.get("palette"), "panel": state.get("panel", False),
+            "close_left": state.get("close_left", True)}
 
 
-def apply(palette, panel=False, dark=None):
+def apply(palette, panel=False, dark=None, close_left=None):
     """Installe une palette. `dark` règle aussi le mode du bureau, sauf None.
+
+    `close_left` place le bouton fermer à gauche, comme CDE ; None garde le
+    choix précédent.
 
     Renvoie vrai si le Shell a tout pris en compte sans reconnexion.
     """
     paths = _paths()
     source = find_palette(palette)
+    if close_left is None:
+        close_left = current()["close_left"]
     with tempfile.TemporaryDirectory() as tmp:
         out = build(source, Path(tmp) / "gnome-cde")
         _install_gtk4(out / "gtk-4.0/gtk.css", paths["gtk4"])
@@ -152,8 +158,8 @@ def apply(palette, panel=False, dark=None):
     wanted |= {
         (IFACE, "gtk-theme"): THEME + ("-dark" if (is_dark() if dark is None else dark) else ""),
         (IFACE, "icon-theme"): THEME,
-        # Disposition CDE : un bouton à gauche, réduire et agrandir à droite.
-        (WINDOWS, "button-layout"): "close:minimize,maximize",
+        (WINDOWS, "button-layout"):
+            "close:minimize,maximize" if close_left else ":minimize,maximize,close",
         (BACKGROUND, "picture-uri"): (paths["backgrounds"] / "light.svg").as_uri(),
         (BACKGROUND, "picture-uri-dark"): (paths["backgrounds"] / "dark.svg").as_uri(),
         (BACKGROUND, "picture-options"): "zoom",
@@ -165,7 +171,7 @@ def apply(palette, panel=False, dark=None):
                           for s, k in wanted if (s, k) not in known]
     _set_panel(state, panel)
     state |= {"palette": palette if source.parent == ROOT / "palettes" else str(source.resolve()),
-              "panel": panel}
+              "panel": panel, "close_left": close_left}
     paths["state"].parent.mkdir(parents=True, exist_ok=True)
     paths["state"].write_text(json.dumps(state, indent=2) + "\n")
 

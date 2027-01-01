@@ -33,9 +33,14 @@ env -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_CACHE_HOME HOME="$home" XDG_RUNTI
     desktop-file-validate "$HOME/.local/share/applications/org.gnomecde.Style.desktop"
     # La copie installée se suffit, et sait changer le mode puis tout retirer.
     app="$HOME/.local/share/gnome-cde/app"
-    (cd "$app" && python3 -c "from gnome_cde import installer as i; i.apply(\"Alpine\", True, True); assert i.current() == dict(palette=\"Alpine\", panel=True) and i.is_dark()")
+    (cd "$app" && python3 -c "from gnome_cde import installer as i; i.apply(\"Alpine\", True, True); assert i.current() == dict(palette=\"Alpine\", panel=True, close_left=True) and i.is_dark()")
     cp "$ROOT/palettes/Golden.dp" "$HOME/perso.dp"
-    "$app/gnome-cde" install "$HOME/perso.dp"
+    layout() { gsettings get org.gnome.desktop.wm.preferences button-layout; }
+    [[ "$(layout)" == *close:* ]]
+    "$app/gnome-cde" install "$HOME/perso.dp" --no-close-left
+    [[ "$(layout)" == *,close* ]]
+    "$app/gnome-cde" install "$HOME/perso.dp"   # le choix est conservé
+    [[ "$(layout)" == *,close* ]]
     "$app/gnome-cde" uninstall
     diff <(echo "$before") <(state)
     [ -z "$(find "$HOME/.local/share" "$HOME/.config" -iname "*gnome*cde*")" ]

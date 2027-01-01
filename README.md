@@ -31,11 +31,9 @@ existant est mis de côté puis remis en place à la désinstallation.
 ### Fenêtres
 
 Cadre coloré avec encoches aux coins, bouton fermer à gauche, réduire et agrandir
-à droite, comme sous CDE. Pour garder les trois boutons à droite :
-
-```bash
-gsettings set org.gnome.desktop.wm.preferences button-layout ':minimize,maximize,close'
-```
+à droite, comme sous CDE. L'interrupteur « Bouton fermer à gauche » du
+gestionnaire de style, ou `install --no-close-left`, remet les trois boutons à
+droite ; ce choix est conservé d'une palette à l'autre.
 
 ### Panneau frontal (optionnel)
 

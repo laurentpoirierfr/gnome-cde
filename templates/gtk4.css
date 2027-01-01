@@ -56,9 +56,9 @@ windowcontrols > button.close > image {
   background-color: color-mix(in srgb, currentColor 10%, transparent);
   box-shadow: var(--cde-bevel);
 }
-windowcontrols > button:hover > image { background-color: color-mix(in srgb, currentColor 20%, transparent); }
+windowcontrols > button:hover > image { background-color: color-mix(in srgb, currentColor 25%, transparent); }
 windowcontrols > button:active > image { box-shadow: var(--cde-sunken); }
-windowcontrols > button.close:hover > image { background-color: var(--destructive-bg-color); color: var(--destructive-fg-color); }
+windowcontrols > button.close:hover > image { background-color: #b3261e; color: #ffffff; }
 
 /* Boutons en relief, enfoncés quand ils sont actifs. */
 button,

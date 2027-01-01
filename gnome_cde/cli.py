@@ -15,7 +15,7 @@ def _build(args):
 
 
 def _install(args):
-    live = installer.apply(args.palette, args.panel)
+    live = installer.apply(args.palette, args.panel, close_left=args.close_left)
     print(f"Palette {args.palette} installée. " + (
         "Relance les applications ouvertes pour les voir changer." if live else
         "Ferme puis rouvre ta session pour l'appliquer partout."))
@@ -48,6 +48,8 @@ def main():
         if name == "install":
             command.add_argument("--panel", action="store_true",
                                  help="ajoute le panneau frontal à la place d'Ubuntu Dock")
+            command.add_argument("--close-left", action=argparse.BooleanOptionalAction,
+                                 help="bouton fermer à gauche ; par défaut, garde le dernier choix")
     args = parser.parse_args()
     try:
         return args.run(args)

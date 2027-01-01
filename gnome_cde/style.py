@@ -49,7 +49,7 @@ def texture(svg, scale=2):
 class StyleWindow(Adw.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title="Gestionnaire de style",
-                         default_width=760, default_height=760)
+                         default_width=760, default_height=800)
         self._pictures = {}  # nom ou chemin de palette -> (couleurs, image)
         self._provider = Gtk.CssProvider()
         Gtk.StyleContext.add_provider_for_display(self.get_display(), self._provider, PREVIEW_PRIORITY)
@@ -74,6 +74,8 @@ class StyleWindow(Adw.ApplicationWindow):
         self._mode.set_active_name("dark" if installer.is_dark() else "light")
         self._panel = Adw.SwitchRow(title="Panneau frontal", active=installed["panel"],
                                     subtitle="Lanceurs, espaces de travail et tiroirs, à la place d'Ubuntu Dock")
+        self._close_left = Adw.SwitchRow(title="Bouton fermer à gauche", active=installed["close_left"],
+                                         subtitle="Disposition de CDE ; sinon, les trois boutons sont à droite")
         self._apply = Gtk.Button(label="Appliquer", css_classes=["suggested-action"])
         self._build_layout()
 
@@ -101,6 +103,7 @@ class StyleWindow(Adw.ApplicationWindow):
         mode.add_suffix(self._mode)
         desktop.add(mode)
         desktop.add(self._panel)
+        desktop.add(self._close_left)
         page.add(desktop)
         page.add(colors)
 
@@ -170,7 +173,7 @@ class StyleWindow(Adw.ApplicationWindow):
         threading.Thread(target=thread, daemon=True).start()
 
     def _do_apply(self):
-        choice = (self._selected, self._panel.get_active(), self.dark)
+        choice = (self._selected, self._panel.get_active(), self.dark, self._close_left.get_active())
 
         def task():
             if installer.apply(*choice):

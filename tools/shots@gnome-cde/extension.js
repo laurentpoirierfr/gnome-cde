@@ -1,3 +1,4 @@
+import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
@@ -43,6 +44,24 @@ async function launchDemos() {
     }
     find('Gestionnaire de style').activate(global.get_current_time());
     await wait(1500);
+}
+
+// Survol réel : un pointeur virtuel passe sur les boutons de fenêtre.
+async function shootHover() {
+    const seat = Clutter.get_default_backend().get_default_seat();
+    const pointer = seat.create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+    for (const [name, x, y] of [
+        ['survol-gtk4-fermer', 583, 118], ['survol-gtk4-agrandir', 1397, 118],
+        ['survol-gtk3-fermer', 110, 83], ['survol-gtk3-agrandir', 510, 83],
+    ]) {
+        pointer.notify_absolute_motion(GLib.get_monotonic_time(), x - 2, y);
+        await wait(60);
+        pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+        await wait(450);
+        await shoot(name);
+    }
+    pointer.notify_absolute_motion(GLib.get_monotonic_time(), 800, 760);
+    await wait(200);
 }
 
 async function shootPanel(front) {
@@ -108,6 +127,7 @@ async function run() {
         return shootStyle();
     await launchDemos();
     await shoot('bureau');
+    await shootHover();
 
     Main.panel.statusArea.quickSettings.menu.open(false);
     await wait(600);
