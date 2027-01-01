@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Text buttons, and every button in title bars, are now as tall as the window
+  buttons.
+- Slimmer title bars.
+- In the front panel and workspace menu, icons the theme does not redraw are tinted
+  with the palette.
+
 ## 0.1.2
 
 - Smaller text buttons in GTK 3 and GTK 4 applications. Icon-only buttons keep their

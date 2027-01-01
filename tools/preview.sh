@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Photographie le thème dans un GNOME Shell isolé et sans écran.
-# Usage : [CDE_INSTALL="options de plus"] [CDE_SCENE=style|souris|menu] [CDE_PANEL=1] [CDE_SIZE=1600x900] tools/preview.sh [palette] [dark|light] [dossier de sortie]
+# Usage : [CDE_INSTALL="options de plus"] [CDE_SCENE=style|souris|menu|applis] [CDE_PANEL=1] [CDE_SIZE=1600x900] tools/preview.sh [palette] [dark|light] [dossier de sortie]
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -26,6 +26,7 @@ env -u WAYLAND_DISPLAY -u DISPLAY -u XDG_CONFIG_HOME -u XDG_DATA_HOME \
         "$GNOME_CDE" install "$CDE_PALETTE" ${CDE_PANEL:+--panel} ${CDE_INSTALL:-}
         enabled=$(gsettings get org.gnome.shell enabled-extensions)
         gsettings set org.gnome.shell enabled-extensions "${enabled%]}, \"shots@gnome-cde\"]"
+        [ -z "${CDE_FAVORITES:-}" ] || gsettings set org.gnome.shell favorite-apps "$CDE_FAVORITES"
         gsettings set org.gnome.shell welcome-dialog-last-shown-version 999
         exec gnome-shell --headless --no-x11 --mode="${CDE_MODE:-ubuntu}" --virtual-monitor "${CDE_SIZE:-1600x900}"
     ' > "$shots/journal.log" 2>&1 || { tail -30 "$shots/journal.log"; exit 1; }

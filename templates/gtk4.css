@@ -68,21 +68,66 @@ splitbutton,
 dropdown > button,
 .linked > button { border-radius: 5px; }
 button.pill, button.circular { border-radius: 6px; }
-/* Boutons à texte plus compacts ; ceux à icône seule gardent leur taille. */
+/* Boutons à texte de 24 px, la hauteur des boutons de fenêtre. */
 button.text-button:not(.pill), button.image-text-button:not(.pill),
 button.suggested-action:not(.pill):not(.image-button):not(.circular),
 button.destructive-action:not(.pill):not(.image-button):not(.circular) {
   font-size: 0.87em;
-  min-height: 20px;
-  padding: 4px 12px;
+  min-height: 18px;
+  padding: 3px 10px;
 }
-/* La barre de titre étire ses boutons : une marge leur rend leur hauteur. */
-headerbar button.text-button, headerbar button.image-text-button,
-headerbar button.suggested-action:not(.image-button), headerbar button.destructive-action:not(.image-button) {
+toggle-group > toggle { font-size: 0.87em; min-height: 20px; }
+/* Bandeau mince de 34 px, et même hauteur de bouton pour les icônes. Les boutons
+   y sont étirés sur 30 px : les marges les ramènent à 24. */
+headerbar,
+window:not(.ssd-frame) > headerbar.titlebar,
+window:not(.ssd-frame) > .titlebar headerbar { min-height: 34px; }
+headerbar > windowhandle > box { padding: 2px 6px; }
+/* libadwaita écarte de 3 px les barres empilées : garder l'écart sous la pile seulement. */
+toolbarview > .top-bar .collapse-spacing { padding-top: 0; padding-bottom: 0; }
+toolbarview > .top-bar .collapse-spacing > *:not(:first-child):last-child { padding-bottom: 3px; }
+headerbar entry, headerbar .text-entry { min-height: 24px; margin-top: 3px; margin-bottom: 3px; }
+headerbar button.image-button {
+  min-width: 16px;
+  min-height: 16px;
+  padding: 4px;
+}
+headerbar button.text-button, headerbar button.image-text-button, headerbar button.image-button,
+headerbar button.suggested-action, headerbar button.destructive-action {
   margin-top: 3px;
   margin-bottom: 3px;
 }
-toggle-group > toggle { font-size: 0.87em; min-height: 20px; }
+/* Boutons doubles, menus à flèche et barre de chemin : même hauteur. */
+headerbar splitbutton { margin-top: 3px; margin-bottom: 3px; }
+headerbar splitbutton > button, headerbar splitbutton > menubutton > button {
+  font-size: 0.87em;
+  min-height: 18px;
+  padding-top: 3px;
+  padding-bottom: 3px;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+headerbar menubutton > button {
+  font-size: 0.87em;
+  min-height: 18px;
+  padding-top: 3px;
+  padding-bottom: 3px;
+  margin-top: 3px;
+  margin-bottom: 3px;
+}
+headerbar .nautilus-pathbar { min-height: 24px; margin-top: 3px; margin-bottom: 3px; border-radius: 5px; }
+headerbar .nautilus-pathbar > menubutton > button { margin: 0; }
+headerbar .nautilus-pathbar .nautilus-path-button { min-height: 18px; margin: 2px 3px; padding-top: 1px; padding-bottom: 1px; border-radius: 4px; }
+/* Boutons logés dans un champ : sans marge, sinon ils épaississent le bandeau. */
+headerbar entry button.image-button, headerbar entry menubutton > button {
+  min-height: 16px;
+  padding: 2px;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+headerbar windowcontrols > button.minimize,
+headerbar windowcontrols > button.maximize,
+headerbar windowcontrols > button.close { min-width: 24px; min-height: 24px; padding: 0; margin: 0; }
 
 /* Chaque conteneur règle l'aspect de ses boutons par ces variables héritées. */
 window, popover, .background {

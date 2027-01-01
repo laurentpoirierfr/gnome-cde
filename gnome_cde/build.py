@@ -1,5 +1,6 @@
 """Génère le thème complet dans un dossier à partir d'une palette."""
 
+import json
 import re
 import shutil
 from pathlib import Path
@@ -107,6 +108,9 @@ def build(palette_path, out, backdrop="gradient"):
     for name in ("extension", "panel", "menu"):
         shutil.copytree(ROOT / name, out / name, dirs_exist_ok=True)
     shutil.copy2(ROOT / "panel/drawers.js", out / "menu")
+    ours = sorted(name for _draw, names in icons.APPS for name in names.split())
+    for name in ("panel", "menu"):
+        (out / name / "icons.js").write_text(f"export const OURS = new Set({json.dumps(ours)});\n")
     for language, entries in i18n.catalogs().items():
         for name in ("panel", "menu"):
             target = out / name / "locale" / language / "LC_MESSAGES" / f"{i18n.DOMAIN}.mo"

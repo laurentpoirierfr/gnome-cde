@@ -54,6 +54,7 @@ def content():
     view = Adw.ToolbarView(content=page)
     header = Adw.HeaderBar(title_widget=Adw.WindowTitle(title="Gestionnaire de style"))
     header.pack_start(Gtk.Button(icon_name="list-add-symbolic"))
+    header.pack_start(Gtk.Button(label="Ouvrir"))
     header.pack_end(Gtk.MenuButton(icon_name="open-menu-symbolic"))
     view.add_top_bar(header)
     return Adw.NavigationPage(title="Gestionnaire de style", child=view)

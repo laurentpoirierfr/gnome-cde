@@ -46,6 +46,29 @@ async function launchDemos() {
     await wait(1500);
 }
 
+// De vraies applications, dont les barres de titre sont plus chargées.
+async function shootApps() {
+    const apps = [['nautilus', '--new-window'], ['gnome-text-editor', '--new-window'],
+        ['gnome-calculator'], ['gnome-control-center', 'mouse']];
+    for (const argv of apps)
+        Gio.Subprocess.new(argv, Gio.SubprocessFlags.NONE);
+    const windows = () => global.get_window_actors().map(a => a.meta_window)
+        .filter(w => w.window_type === 0 && !w.skip_taskbar);
+    for (let i = 0; i < 120 && windows().length < apps.length; i++)
+        await wait(100);
+    await wait(2000);
+    for (const w of windows()) {
+        const id = `${w.get_wm_class()}`.toLowerCase();
+        const at = ['nautilus', 'texteditor', 'calculator', 'settings'].findIndex(n => id.includes(n));
+        console.log(`shots: fenêtre ${id}`);
+        w.move_resize_frame(true, ...[[10, 40, 780, 400], [810, 40, 780, 400], [10, 450, 400, 440], [430, 450, 980, 440]][Math.max(at, 0)]);
+        w.activate(global.get_current_time());
+        await wait(300);
+    }
+    await wait(1000);
+    await shoot('applis');
+}
+
 // Survol réel : un pointeur virtuel passe sur les boutons de fenêtre.
 async function shootHover() {
     const seat = Clutter.get_default_backend().get_default_seat();
@@ -252,6 +275,8 @@ async function run() {
         return shootStyle();
     if (GLib.getenv('CDE_SCENE') === 'menu')
         return shootMenu();
+    if (GLib.getenv('CDE_SCENE') === 'applis')
+        return shootApps();
     await launchDemos();
     if (GLib.getenv('CDE_SCENE') === 'souris')
         return shootMouse();

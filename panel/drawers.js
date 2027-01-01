@@ -2,6 +2,8 @@ import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {OURS} from './icons.js'; // noms d'icônes du thème, écrits à la génération
+
 // Catégories du panneau et du menu, dans l'ordre d'affichage ; leur nom est
 // traduit à l'emploi. Une application va dans la première qui reconnaît l'une
 // de ses catégories freedesktop ; la dernière recueille les autres.
@@ -55,9 +57,26 @@ const THEMED = {'snap-store_snap-store.desktop': 'org.gnome.Software'};
  */
 export function appIcon(app, size) {
     const name = THEMED[app.get_id()];
-    return name
-        ? new St.Icon({icon_name: name, fallback_gicon: app.get_icon(), icon_size: size})
-        : app.create_icon_texture(size);
+    if (name)
+        return new St.Icon({icon_name: name, fallback_gicon: app.get_icon(), icon_size: size});
+    if (app.get_icon()?.get_names?.().some(n => OURS.has(n)))
+        return app.create_icon_texture(size);
+
+    // Hors du thème : le logo, teinté, sur un socle aux couleurs de la palette.
+    const tile = new St.Bin({
+        style_class: size < 32 ? 'cde-tile cde-tile-small' : 'cde-tile',
+        width: size - 2,
+        height: size - 2,
+        x_align: Clutter.ActorAlign.CENTER,
+        y_align: Clutter.ActorAlign.CENTER,
+    });
+    const logo = app.create_icon_texture(Math.round(size * 0.7));
+    logo.set({x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER});
+    tile.set_child(logo);
+    const tint = new Clutter.ColorizeEffect();
+    logo.add_effect(tint);
+    tile.connect('style-changed', () => (tint.tint = tile.get_theme_node().get_foreground_color()));
+    return tile;
 }
 
 /**

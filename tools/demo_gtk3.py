@@ -5,7 +5,10 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk  # noqa: E402
 
 window = Gtk.Window(title="Application GTK 3", default_width=440, default_height=520)
-window.set_titlebar(Gtk.HeaderBar(title="Application GTK 3", show_close_button=True))
+header = Gtk.HeaderBar(title="Application GTK 3", show_close_button=True)
+header.pack_start(Gtk.Button(label="Ouvrir"))
+header.pack_end(Gtk.Button.new_from_icon_name("open-menu-symbolic", Gtk.IconSize.BUTTON))
+window.set_titlebar(header)
 window.connect("destroy", Gtk.main_quit)
 book = Gtk.Notebook()
 box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin=18)
