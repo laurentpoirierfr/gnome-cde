@@ -1,0 +1,6 @@
+{
+  "uuid": "shots@gnome-cde",
+  "name": "GNOME CDE shots",
+  "description": "Outil de développement : photographie le Shell puis le ferme.",
+  "shell-version": ["48", "49", "50"]
+}

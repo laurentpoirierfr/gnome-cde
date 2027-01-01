@@ -1,0 +1,176 @@
+/* Barre supérieure. */
+#panel {
+  background-color: {{panel}};
+  color: {{panel_fg}};
+  box-shadow: inset 0 -1px 0 0 {{shade}};
+}
+#panel .panel-button,
+#panel .panel-button.clock-display { color: {{panel_fg}}; border-radius: 6px; }
+#panel .panel-button.clock-display .clock { border-radius: 6px; }
+#panel:overview { background-color: transparent; }
+#panel:overview .panel-button,
+#panel:overview .panel-button.clock-display { color: {{fg}}; }
+#panel .panel-button StIcon,
+#panel .panel-button .system-status-icon,
+#panel .panel-button .panel-status-indicators-box > .system-status-icon { color: {{panel_fg}}; }
+
+/* Espaces de travail : des touches, comme au centre du panneau frontal CDE. */
+#panel .panel-button#panelActivities .workspace-dot {
+  border-radius: 2px;
+  min-width: 0.75em;
+  min-height: 0.75em;
+  background-color: {{accent_text}};
+}
+
+/* Menus et réglages rapides. */
+.popup-menu-content,
+.candidate-popup-content {
+  background-color: {{popover}};
+  color: {{fg}};
+  border: 1px solid {{panel_edge}};
+  border-radius: 10px;
+  box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.30);
+}
+.quick-settings { border-radius: 12px; }
+.popup-menu-item { border-radius: 5px; color: {{fg}}; }
+.popup-menu-item:hover, .popup-menu-item:focus, .popup-menu-item:selected {
+  background-color: {{accent}};
+  color: {{accent_fg}};
+}
+.popup-separator-menu-item, .popup-separator-menu-item StLabel { color: {{dim}}; }
+.popup-sub-menu { background-color: {{window}}; border-radius: 6px; }
+.popup-separator-menu-item .popup-separator-menu-item-separator { background-color: {{raised}}; }
+
+.button, .icon-button, .quick-toggle, .quick-toggle-menu .header .icon,
+.modal-dialog .modal-dialog-button-box .modal-dialog-button,
+.notification-button {
+  background-color: {{raised}};
+  color: {{fg}};
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 0 {{light}};
+}
+.button:hover, .icon-button:hover, .quick-toggle:hover,
+.modal-dialog .modal-dialog-button-box .modal-dialog-button:hover,
+.notification-button:hover { background-color: {{raised_hover}}; color: {{fg}}; }
+.quick-toggle-has-menu { border-radius: 6px; }
+.quick-toggle-has-menu .quick-toggle { border-radius: 6px 0 0 6px; }
+.quick-toggle-has-menu .quick-toggle-menu-button {
+  background-color: {{raised}};
+  color: {{fg}};
+  border-radius: 0 6px 6px 0;
+  box-shadow: inset 0 1px 0 0 {{light}};
+}
+.quick-toggle:checked, .quick-toggle:checked:hover,
+.quick-toggle-has-menu .quick-toggle-menu-button:checked,
+.quick-toggle-has-menu .quick-toggle-menu-button:checked:hover,
+.button.default, .button.default:hover, .icon-button:checked,
+.modal-dialog .modal-dialog-button-box .modal-dialog-button:default {
+  background-color: {{accent}};
+  color: {{accent_fg}};
+}
+.quick-toggle-has-menu .quick-toggle-separator,
+.quick-toggle-has-menu:checked .quick-toggle-separator { background-color: {{shade}}; }
+.quick-toggle-menu { background-color: {{window}}; border-radius: 8px; color: {{fg}}; }
+
+.slider {
+  color: {{fg}};
+  -barlevel-background-color: {{raised}};
+  -barlevel-active-background-color: {{accent}};
+}
+.toggle-switch { border-radius: 5px; background-color: {{raised}}; }
+.toggle-switch .handle { border-radius: 4px; }
+.toggle-switch:checked { background-color: {{accent}}; }
+.toggle-switch:checked .handle { background-color: {{accent_fg}}; }
+
+/* Calendrier et notifications. */
+.message, .message-view .message, .notification-banner {
+  background-color: {{window}};
+  color: {{fg}};
+  border-radius: 8px;
+  box-shadow: inset 0 1px 0 0 {{light}};
+}
+.notification-banner { background-color: {{popover}}; border: 1px solid {{panel_edge}}; }
+.message:second-in-stack { background-color: {{sidebar}}; }
+.message:lower-in-stack { background-color: {{view}}; }
+.message .message-header,
+.message .message-header .message-header-content .event-time { color: {{dim}}; }
+.message .message-header .message-expand-button,
+.message .message-header .message-close-button { border-radius: 5px; color: {{fg}}; background-color: {{raised}}; }
+.message-list { border-color: {{raised}}; }
+.message-list .message-list-placeholder { color: {{dim}}; }
+.message-list-controls .message-list-clear-button { border-radius: 6px; }
+
+.calendar, .datemenu-today-button, .events-button, .world-clocks-button, .weather-button {
+  color: {{fg}};
+  background-color: {{window}};
+  border-radius: 8px;
+}
+.calendar { background-color: transparent; }
+.calendar .calendar-month-header .calendar-month-label { color: {{fg}} !important; background-color: transparent; border-radius: 6px; }
+.calendar .calendar-month-header .pager-button { background-color: transparent; color: {{fg}}; border-radius: 6px; box-shadow: none; }
+.calendar .calendar-day { color: {{fg}}; background-color: transparent; border-radius: 5px; }
+.calendar .calendar-day:hover { background-color: {{raised}}; }
+.calendar .calendar-day.calendar-other-month { color: {{dim}}; }
+.calendar .calendar-day-heading { color: {{dim}}; background-color: transparent; }
+.calendar .calendar-day.calendar-today, .calendar .calendar-day.calendar-today:hover {
+  background-color: {{accent}};
+  color: {{accent_fg}} !important;
+}
+
+/* Fenêtres modales, OSD, sélecteurs. */
+.modal-dialog {
+  background-color: {{window}};
+  color: {{fg}};
+  border: 1px solid {{panel_edge}};
+  border-radius: 10px;
+}
+.osd-window, .switcher-list, .workspace-switcher, .resize-popup, .screenshot-ui-panel {
+  background-color: {{popover}};
+  color: {{fg}};
+  border: 1px solid {{panel_edge}};
+  border-radius: 10px;
+}
+.switcher-list .item-box { border-radius: 7px; color: {{fg}}; }
+.switcher-list .item-box:selected {
+  background-color: {{title}};
+  color: {{title_fg}};
+  box-shadow: inset 0 1px 0 0 {{light}};
+}
+.tile-preview { background-color: {{title}}; border: 2px solid {{accent}}; border-radius: 8px; opacity: 128; }
+
+/* Vue d'ensemble. */
+#overviewGroup { background-color: {{wall_b}}; }
+.search-entry {
+  background-color: {{view}};
+  color: {{fg}};
+  border: 1px solid {{panel_edge}};
+  border-radius: 7px;
+  box-shadow: none;
+}
+.search-entry:focus { border-color: {{accent}}; }
+.search-entry StIcon, .search-entry StLabel.hint-text { color: {{dim}}; }
+.workspace-background { border-radius: 10px; }
+.workspace-thumbnail-indicator { border: 2px solid {{accent}}; border-radius: 6px; }
+.window-caption { background-color: {{title}}; color: {{title_fg}}; border-radius: 5px; }
+.window-close { background-color: {{raised}}; color: {{fg}}; border-radius: 5px; }
+.dash-label { background-color: {{popover}}; color: {{fg}}; border: 1px solid {{panel_edge}}; border-radius: 6px; }
+
+/* Dock : le panneau frontal. */
+#dash .dash-background,
+#dashtodockContainer #dash .dash-background,
+#dashtodockContainer.bottom #dash .dash-background,
+#dashtodockContainer.left #dash .dash-background,
+#dashtodockContainer.right #dash .dash-background,
+#dashtodockContainer.top #dash .dash-background {
+  background-color: {{panel}};
+  border: 1px solid {{panel_edge}};
+  border-radius: 10px;
+}
+#dashtodockContainer.extended #dash .dash-background,
+#dashtodockContainer.left.extended #dash .dash-background,
+#dashtodockContainer.right.extended #dash .dash-background,
+#dashtodockContainer.bottom.extended #dash .dash-background { border-radius: 0; border-width: 0; }
+#dashtodockContainer .show-apps .overview-icon,
+#dashtodockContainer .show-apps .show-apps-icon { color: {{panel_fg}}; }
+.overview-tile .overview-icon, .show-apps .overview-icon { border-radius: 8px; }
+#dash .app-grid-running-dot, .app-grid-running-dot { background-color: {{accent_text}}; border-radius: 1px; }

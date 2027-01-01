@@ -1,0 +1,126 @@
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import Shell from 'gi://Shell';
+import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
+
+const wait = ms => new Promise(resolve =>
+    GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => (resolve(), GLib.SOURCE_REMOVE)));
+
+async function shoot(name) {
+    const file = Gio.File.new_for_path(`${GLib.getenv('CDE_SHOTS')}/${name}.png`);
+    const stream = file.replace(null, false, Gio.FileCreateFlags.NONE, null);
+    await new Promise((resolve, reject) => {
+        new Shell.Screenshot().screenshot(false, stream, (shot, result) => {
+            try {
+                resolve(shot.screenshot_finish(result));
+            } catch (e) {
+                reject(e);
+            }
+        });
+    });
+    stream.close(null);
+}
+
+// Lance les deux démos ensemble et place chaque fenêtre dès qu'elle existe.
+async function launchDemos() {
+    const places = new Map([['Application GTK 3', [90, 60]], ['Gestionnaire de style', [560, 90]]]);
+    for (const script of ['demo_gtk3.py', 'demo_gtk4.py']) {
+        Gio.Subprocess.new(['python3', `${GLib.getenv('CDE_TOOLS')}/${script}`],
+            Gio.SubprocessFlags.NONE);
+    }
+    const find = title => global.get_window_actors()
+        .filter(a => a.visible && a.width > 1)
+        .map(a => a.meta_window).find(w => w.title === title);
+    for (let i = 0; i < 100 && ![...places.keys()].every(find); i++)
+        await wait(100);
+    for (const [title, [x, y]] of places) {
+        const window = find(title);
+        if (!window)
+            throw new Error(`fenêtre absente : ${title}`);
+        window.move_frame(true, x, y);
+    }
+    find('Gestionnaire de style').activate(global.get_current_time());
+    await wait(1500);
+}
+
+async function shootPanel(front) {
+    const click = button => button.emit('clicked', 1);
+    const drawer = front._drawers.get_children().at(-1);
+    click(drawer);
+    await wait(600);
+    await shoot('tiroir');
+    click(drawer);
+    await wait(300);
+
+    const launcher = front._launchers.get_children().at(-1);
+    launcher.emit('clicked', 3);
+    await wait(600);
+    await shoot('clic-droit');
+    launcher._menu.close();
+    await wait(300);
+
+    // Fenêtre maximisée : elle doit s'arrêter au-dessus du panneau.
+    const window = global.display.focus_window;
+    window.maximize();
+    await wait(600);
+    const bottom = window.get_frame_rect().y + window.get_frame_rect().height;
+    console.log(`shots: maximisée jusqu'à ${bottom}, panneau à ${front.actor.y}`);
+    await shoot('maximisee');
+    window.unmaximize();
+
+    click(front._grid.get_children()[1]);
+    await wait(600);
+    console.log(`shots: espace actif ${global.workspace_manager.get_active_workspace_index()}`);
+    await shoot('espace-2');
+    click(front._grid.get_children()[0]);
+    await wait(600);
+
+    // Le panneau doit se retirer et revenir sans erreur ni résidu.
+    const manager = Main.extensionManager;
+    const before = Main.uiGroup.get_n_children();
+    manager.disableExtension('gnome-cde-panel@theme');
+    await wait(400);
+    manager.enableExtension('gnome-cde-panel@theme');
+    await wait(600);
+    console.log(`shots: uiGroup ${before} -> ${Main.uiGroup.get_n_children()}`);
+}
+
+async function run() {
+    await wait(1000);
+    Main.overview.hide();
+    await launchDemos();
+    await shoot('bureau');
+
+    Main.panel.statusArea.quickSettings.menu.open(false);
+    await wait(600);
+    await shoot('reglages');
+    Main.panel.statusArea.quickSettings.menu.close(false);
+
+    const source = MessageTray.getSystemSource();
+    source.addNotification(new MessageTray.Notification({
+        source, title: 'Sauvegarde terminée', body: '128 fichiers copiés.',
+    }));
+    await wait(700);
+    Main.panel.statusArea.dateMenu.menu.open(false);
+    await wait(700);
+    await shoot('calendrier');
+    Main.panel.statusArea.dateMenu.menu.close(false);
+
+    const front = Main.extensionManager.lookup('gnome-cde-panel@theme')?.stateObj?._panel;
+    if (front)
+        await shootPanel(front);
+
+    Main.overview.show();
+    await wait(1500);
+    await shoot('apercu');
+}
+
+export default class Shots extends Extension {
+    enable() {
+        run().catch(e => logError(e, 'shots')).finally(() => global.context.terminate());
+    }
+
+    disable() {}
+}

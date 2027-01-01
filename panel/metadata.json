@@ -1,0 +1,7 @@
+{
+  "uuid": "gnome-cde-panel@theme",
+  "name": "GNOME CDE — panneau frontal",
+  "description": "Le panneau frontal de CDE : horloge, lanceurs, espaces de travail et tiroirs.",
+  "shell-version": ["48", "49", "50"],
+  "version-name": "0.1.0"
+}

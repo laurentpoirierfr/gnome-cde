@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Installe deux fois puis désinstalle, dans un HOME jetable : tout doit revenir
+# à l'état de départ, y compris un gtk.css personnel.
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+home=$(mktemp -d)
+trap 'rm -rf "$home"' EXIT
+mkdir -p "$home/.config/gtk-4.0"
+mkdir -m 700 "$home/run"
+echo '/* perso */' > "$home/.config/gtk-4.0/gtk.css"
+env -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_CACHE_HOME HOME="$home" XDG_RUNTIME_DIR="$home/run" \
+    ROOT="$root" dbus-run-session -- bash -euc '
+    state() {
+        gsettings list-recursively org.gnome.desktop.interface
+        gsettings list-recursively org.gnome.desktop.background
+        gsettings get org.gnome.shell enabled-extensions
+        gsettings get org.gnome.shell disabled-extensions
+        cat "$HOME/.config/gtk-4.0/gtk.css"
+    }
+    gsettings set org.gnome.shell enabled-extensions "[\"autre@exemple\"]"
+    before=$(state)
+    "$ROOT/gnome-cde" install Broica
+    "$ROOT/gnome-cde" install Crimson --panel
+    [[ "$(gsettings get org.gnome.shell enabled-extensions)" == *gnome-cde-panel@theme* ]]
+    [[ "$(gsettings get org.gnome.shell disabled-extensions)" == *ubuntu-dock@ubuntu.com* ]]
+    "$ROOT/gnome-cde" install Crimson
+    [[ "$(gsettings get org.gnome.shell disabled-extensions)" != *ubuntu-dock@ubuntu.com* ]]
+    [ "$(gsettings get org.gnome.shell enabled-extensions)" = "['\''autre@exemple'\'', '\''gnome-cde@theme'\'']" ]
+    [ "$(state)" != "$before" ]
+    "$ROOT/gnome-cde" install Crimson --panel
+    "$ROOT/gnome-cde" uninstall
+    diff <(echo "$before") <(state)
+    [ -z "$(find "$HOME/.local/share" "$HOME/.config" -name "*gnome-cde*")" ]
+'
+echo "cycle OK"

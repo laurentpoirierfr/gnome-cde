@@ -1,0 +1,350 @@
+import Clutter from 'gi://Clutter';
+import GLib from 'gi://GLib';
+import GnomeDesktop from 'gi://GnomeDesktop';
+import Gio from 'gi://Gio';
+import Shell from 'gi://Shell';
+import St from 'gi://St';
+
+import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {AppMenu} from 'resource:///org/gnome/shell/ui/appMenu.js';
+import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.js';
+
+import {DRAWERS, drawerFor} from './drawers.js';
+
+const ICON_SIZE = 36;
+const MAX_FAVORITES = 6;
+const WORKSPACE_COLORS = 4;
+
+/** Le panneau frontal : une barre centrée, collée au bas de l'écran principal. */
+class FrontPanel {
+    constructor() {
+        this._signals = [];
+        this._appSystem = Shell.AppSystem.get_default();
+        this._favorites = AppFavorites.getAppFavorites();
+        this._tracker = Shell.WindowTracker.get_default();
+        this._workspaces = global.workspace_manager;
+        this._rebuildId = 0;
+
+        this.actor = new St.BoxLayout({name: 'cdePanel', reactive: true});
+        this.actor.connect('destroy', () => this._release());
+        this._menus = new PopupMenu.PopupMenuManager(this.actor);
+        this._tooltip = new St.Label({style_class: 'dash-label cde-tooltip', visible: false});
+        Main.uiGroup.add_child(this._tooltip);
+
+        this._launchers = new St.BoxLayout({style_class: 'cde-group'});
+        this._drawers = new St.BoxLayout({style_class: 'cde-group'});
+        for (const part of [this._buildClock(), this._launchers, this._buildCenter(), this._drawers])
+            this.actor.add_child(part);
+
+        Main.layoutManager.addChrome(this.actor, {affectsStruts: true, trackFullscreen: true});
+
+        this._connect(this.actor, 'notify::size', () => this._place());
+        this._connect(Main.layoutManager, 'monitors-changed', () => this._place());
+        // La vue d'ensemble a son propre dock : on lui laisse la place.
+        this._connect(Main.overview, 'showing', () => this._slide(true));
+        this._connect(Main.overview, 'hiding', () => this._slide(false));
+        this._connect(this._workspaces, 'notify::n-workspaces', () => this._syncWorkspaces());
+        this._connect(this._workspaces, 'active-workspace-changed', () => this._syncActive());
+        this._connect(this._appSystem, 'installed-changed', () => this._queueRebuild());
+        this._connect(this._appSystem, 'app-state-changed', () => this._queueRebuild());
+        this._connect(this._favorites, 'changed', () => this._queueRebuild());
+        this._connect(this._tracker, 'notify::focus-app', () => this._syncFocus());
+
+        this._syncWorkspaces();
+        this._rebuild();
+        this._place();
+        if (Main.overview.visible)
+            this._slide(true);
+    }
+
+    destroy() {
+        Main.layoutManager.removeChrome(this.actor);
+        this.actor.destroy();
+        this._tooltip.destroy(); // après les boutons, qui la masquent en partant
+    }
+
+    // Lié à l'acteur : à l'arrêt du Shell, il disparaît sans passer par destroy().
+    _release() {
+        if (this._rebuildId)
+            GLib.source_remove(this._rebuildId);
+        this._rebuildId = 0;
+        for (const [object, id] of this._signals)
+            object.disconnect(id);
+        this._signals = [];
+    }
+
+    _connect(object, signal, callback) {
+        this._signals.push([object, object.connect(signal, callback)]);
+    }
+
+    _place() {
+        const monitor = Main.layoutManager.primaryMonitor;
+        if (!monitor)
+            return;
+        this.actor.set_position(
+            monitor.x + Math.round((monitor.width - this.actor.width) / 2),
+            monitor.y + monitor.height - this.actor.height);
+    }
+
+    _slide(away) {
+        this.actor.reactive = !away;
+        this.actor.ease({
+            translation_y: away ? this.actor.height : 0,
+            opacity: away ? 0 : 255,
+            duration: 200,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+        });
+    }
+
+    /** Bouton du panneau, avec étiquette au survol. */
+    _button(name, child, styleClass, onClick) {
+        const button = new St.Button({
+            child,
+            style_class: `cde-button ${styleClass}`,
+            button_mask: St.ButtonMask.ONE | St.ButtonMask.TWO | St.ButtonMask.THREE,
+            accessible_name: name,
+            can_focus: true,
+            track_hover: true,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        button.connect('clicked', (_, mouse) => {
+            this._tooltip.hide();
+            onClick(mouse, button);
+        });
+        button.connect('notify::hover', () => this._syncTooltip(button, name));
+        button.connect('destroy', () => this._tooltip.hide());
+        return button;
+    }
+
+    _syncTooltip(button, name) {
+        this._tooltip.visible = button.hover;
+        if (!button.hover)
+            return;
+        this._tooltip.text = name;
+        const [x] = button.get_transformed_position();
+        const [width] = button.get_transformed_size();
+        const [, labelWidth] = this._tooltip.get_preferred_width(-1);
+        const [, labelHeight] = this._tooltip.get_preferred_height(-1);
+        this._tooltip.set_position(
+            Math.max(0, Math.round(x + (width - labelWidth) / 2)),
+            Math.round(this.actor.get_transformed_position()[1] - labelHeight - 8));
+    }
+
+    _buildClock() {
+        const time = new St.Label({style_class: 'cde-time', x_align: Clutter.ActorAlign.CENTER});
+        const date = new St.Label({style_class: 'cde-date', x_align: Clutter.ActorAlign.CENTER});
+        const box = new St.BoxLayout({
+            orientation: Clutter.Orientation.VERTICAL,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        box.add_child(time);
+        box.add_child(date);
+
+        // WallClock prévient à chaque minute et au changement de fuseau.
+        this._wallClock = new GnomeDesktop.WallClock();
+        this._settings = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+        const update = () => {
+            const now = GLib.DateTime.new_now_local();
+            const short = this._settings.get_string('clock-format') === '12h' ? '%-I:%M' : '%H:%M';
+            time.text = now.format(short);
+            date.text = now.format('%a %-d %b');
+        };
+        this._connect(this._wallClock, 'notify::clock', update);
+        this._connect(this._settings, 'changed::clock-format', update);
+        update();
+        return this._button('Calendrier', box, 'cde-clock',
+            () => Main.panel.statusArea.dateMenu.menu.toggle());
+    }
+
+    _buildCenter() {
+        const actions = SystemActions.getDefault();
+        const action = (name, icon, run) => this._button(name,
+            new St.Icon({icon_name: icon, icon_size: 16}), 'cde-action', run);
+
+        this._grid = new St.Widget({
+            style_class: 'cde-workspaces',
+            layout_manager: new Clutter.GridLayout({column_spacing: 4, row_spacing: 4}),
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        const center = new St.BoxLayout({style_class: 'cde-center'});
+        center.add_child(action('Verrouiller', 'system-lock-screen-symbolic',
+            () => actions.activateLockScreen()));
+        center.add_child(this._grid);
+        center.add_child(action('Fermer la session', 'system-log-out-symbolic',
+            () => actions.activateLogout()));
+        return center;
+    }
+
+    _syncWorkspaces() {
+        this._grid.destroy_all_children();
+        const count = this._workspaces.n_workspaces;
+        const columns = Math.max(2, Math.ceil(count / 2));
+        for (let i = 0; i < count; i++) {
+            const button = this._button(`Espace de travail ${i + 1}`,
+                new St.Label({text: `${i + 1}`, x_align: Clutter.ActorAlign.CENTER}),
+                `cde-workspace cde-workspace-${i % WORKSPACE_COLORS + 1}`,
+                () => this._workspaces.get_workspace_by_index(i)?.activate(global.get_current_time()));
+            this._grid.layout_manager.attach(button, i % columns, Math.floor(i / columns), 1, 1);
+        }
+        this._syncActive();
+    }
+
+    _syncActive() {
+        const active = this._workspaces.get_active_workspace_index();
+        this._grid.get_children().forEach((button, i) => (button.checked = i === active));
+    }
+
+    // Plusieurs signaux arrivent souvent ensemble : une seule reconstruction.
+    _queueRebuild() {
+        if (this._rebuildId)
+            return;
+        this._rebuildId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            this._rebuildId = 0;
+            this._rebuild();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _rebuild() {
+        const favorites = this._favorites.getFavorites();
+        const shown = favorites.slice(0, MAX_FAVORITES);
+        for (const app of this._appSystem.get_running()) {
+            if (!shown.includes(app))
+                shown.push(app);
+        }
+        this._launchers.destroy_all_children();
+        for (const app of shown)
+            this._launchers.add_child(this._buildLauncher(app));
+
+        const contents = new Map(DRAWERS.map(({id}) => [id, []]));
+        for (const info of this._appSystem.get_installed()) {
+            const app = info.should_show() && this._appSystem.lookup_app(info.get_id());
+            if (app)
+                contents.get(drawerFor(info.get_categories())).push(app);
+        }
+        this._drawers.destroy_all_children();
+        const extra = favorites.slice(MAX_FAVORITES);
+        if (extra.length)
+            this._drawers.add_child(this._buildDrawer('Autres favoris', 'starred-symbolic', extra));
+        for (const {id, name, icon} of DRAWERS) {
+            const apps = contents.get(id).sort((a, b) => a.get_name().localeCompare(b.get_name()));
+            if (apps.length)
+                this._drawers.add_child(this._buildDrawer(name, icon, apps));
+        }
+        this._syncFocus();
+    }
+
+    _buildLauncher(app) {
+        const box = new St.Widget({layout_manager: new Clutter.BinLayout()});
+        box.add_child(app.create_icon_texture(ICON_SIZE));
+        box.add_child(new St.Widget({
+            style_class: 'cde-running',
+            visible: app.state !== Shell.AppState.STOPPED,
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.END,
+            x_expand: true,
+            y_expand: true,
+        }));
+        const button = this._button(app.get_name(), box, 'cde-launcher', (mouse, source) => {
+            if (mouse === Clutter.BUTTON_SECONDARY)
+                this._openAppMenu(source, app);
+            else if (mouse === Clutter.BUTTON_MIDDLE && app.can_open_new_window())
+                app.open_new_window(-1);
+            else
+                this._activate(app);
+        });
+        button._app = app;
+        return button;
+    }
+
+    /** Ouvre l'application ou, si elle a déjà le focus, passe à sa fenêtre suivante. */
+    _activate(app) {
+        const windows = app.get_windows().filter(w => !w.skip_taskbar);
+        if (windows.length > 1 && this._tracker.focus_app === app)
+            Main.activateWindow(windows.at(-1));
+        else
+            app.activate();
+    }
+
+    _attachMenu(button, menu) {
+        menu.actor.hide();
+        Main.uiGroup.add_child(menu.actor);
+        this._menus.addMenu(menu);
+        menu.connect('open-state-changed', (_, open) => (button.checked = open));
+        button.connect('destroy', () => menu.destroy());
+        return menu;
+    }
+
+    _openAppMenu(button, app) {
+        if (!button._menu) {
+            button._menu = this._attachMenu(button, new AppMenu(button, St.Side.BOTTOM, {
+                favoritesSection: true,
+                showSingleWindows: true,
+            }));
+            button._menu.setApp(app);
+        }
+        button._menu.open();
+    }
+
+    _buildDrawer(name, icon, apps) {
+        const box = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL});
+        box.add_child(new St.Icon({
+            icon_name: 'pan-up-symbolic',
+            style_class: 'cde-drawer-arrow',
+            icon_size: 12,
+            x_align: Clutter.ActorAlign.CENTER,
+        }));
+        box.add_child(new St.Icon({icon_name: icon, icon_size: 22, x_align: Clutter.ActorAlign.CENTER}));
+
+        const button = this._button(name, box, 'cde-drawer', (_, source) => {
+            source._menu ??= this._attachMenu(source, this._buildDrawerMenu(source, name, apps));
+            source._menu.toggle();
+        });
+        return button;
+    }
+
+    _buildDrawerMenu(button, name, apps) {
+        const menu = new PopupMenu.PopupMenu(button, 0.5, St.Side.BOTTOM);
+        menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(name));
+        const section = new PopupMenu.PopupMenuSection();
+        for (const app of apps) {
+            const item = new PopupMenu.PopupBaseMenuItem();
+            item.add_child(app.create_icon_texture(24));
+            item.add_child(new St.Label({text: app.get_name(), y_align: Clutter.ActorAlign.CENTER}));
+            item.connect('activate', () => {
+                menu.close();
+                app.activate();
+            });
+            section.addMenuItem(item);
+        }
+        menu.box.add_child(new St.ScrollView({
+            style_class: 'cde-drawer-scroll',
+            hscrollbar_policy: St.PolicyType.NEVER,
+            child: section.actor,
+        }));
+        return menu;
+    }
+
+    _syncFocus() {
+        for (const button of this._launchers.get_children()) {
+            if (button._app === this._tracker.focus_app)
+                button.add_style_class_name('cde-focused');
+            else
+                button.remove_style_class_name('cde-focused');
+        }
+    }
+}
+
+export default class GnomeCdePanel extends Extension {
+    enable() {
+        this._panel = new FrontPanel();
+    }
+
+    disable() {
+        this._panel.destroy();
+        this._panel = null;
+    }
+}

@@ -1,0 +1,89 @@
+"""Génère le thème complet dans un dossier à partir d'une palette."""
+
+import re
+import shutil
+from pathlib import Path
+
+from . import palette, wallpaper
+
+ROOT = Path(__file__).resolve().parent.parent
+UUID = "gnome-cde@theme"
+PANEL_UUID = "gnome-cde-panel@theme"
+THEME = "gnome-cde"
+_VAR = re.compile(r"\{\{(\w+)\}\}")
+
+
+def palettes():
+    return {p.stem: p for p in sorted((ROOT / "palettes").glob("*.dp"))}
+
+
+def find_palette(name):
+    """Nom d'une palette fournie, ou chemin vers un fichier .dp."""
+    known = palettes()
+    if name in known:
+        return known[name]
+    if Path(name).is_file():
+        return Path(name)
+    raise ValueError(f"palette inconnue : {name} (disponibles : {', '.join(known)})")
+
+
+def fill(template, values):
+    """Remplace {{nom}} ; un nom inconnu lève KeyError plutôt qu'un CSS cassé."""
+    return _VAR.sub(lambda m: values[m[1]], template)
+
+
+def outrank(css):
+    """Ajoute le poids d'un identifiant à chaque sélecteur.
+
+    Nos règles GTK 3 vivent dans la même feuille qu'Adwaita, dont les
+    sélecteurs, très précis, l'emporteraient sinon.
+    """
+    def boost(match):
+        selectors = (s.strip() for s in match[1].split(","))
+        return ", ".join(re.sub(r"^[^\s:>]+", r"\g<0>:not(#_)", s) for s in selectors) + " {"
+    return re.sub(r"^([^@\s{}/][^{}]*?)\s*\{", boost, css, flags=re.M)
+
+
+def build(palette_path, out):
+    out = Path(out)
+    shutil.rmtree(out, ignore_errors=True)
+    colors = palette.load(palette_path)
+    light, dark = palette.derive(colors, False), palette.derive(colors, True)
+    template = {n: (ROOT / "templates" / f"{n}.css").read_text()
+                for n in ("gtk4-vars", "gtk4", "gtk3", "shell", "panel")}
+
+    files = {
+        "gtk-4.0/gtk.css": "\n".join((
+            fill(template["gtk4-vars"], light),
+            "@media (prefers-color-scheme: dark) {",
+            fill(template["gtk4-vars"], dark),
+            "}",
+            template["gtk4"],
+        )),
+        f"themes/{THEME}/index.theme":
+            f"[Desktop Entry]\nType=X-GNOME-Metatheme\nName={THEME}\n"
+            f"[X-GNOME-Metatheme]\nGtkTheme={THEME}\n",
+        "backgrounds/light.svg": wallpaper.render(light),
+        "backgrounds/dark.svg": wallpaper.render(dark),
+    }
+    # GTK 3 : une application peut réclamer gtk-dark.css ; le thème « -dark »
+    # sert au mode sombre du bureau, que GTK 3 ne suit pas de lui-même.
+    base = '@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained{}.css");\n'
+    light_css = base.format("") + fill(outrank(template["gtk3"]), light)
+    dark_css = base.format("-dark") + fill(outrank(template["gtk3"]), dark)
+    files[f"themes/{THEME}/gtk-3.0/gtk.css"] = light_css
+    files[f"themes/{THEME}/gtk-3.0/gtk-dark.css"] = dark_css
+    files[f"themes/{THEME}-dark/gtk-3.0/gtk.css"] = dark_css
+    files[f"themes/{THEME}-dark/index.theme"] = (
+        files[f"themes/{THEME}/index.theme"].replace(THEME, f"{THEME}-dark"))
+    for variant, values in (("light", light), ("dark", dark)):
+        files[f"extension/stylesheet-{variant}.css"] = fill(template["shell"], values)
+        files[f"panel/stylesheet-{variant}.css"] = fill(template["panel"], values)
+
+    for name, text in files.items():
+        target = out / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text)
+    for name in ("extension", "panel"):
+        shutil.copytree(ROOT / name, out / name, dirs_exist_ok=True)
+    return out

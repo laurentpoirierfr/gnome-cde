@@ -1,0 +1,54 @@
+/* Panneau frontal : un bloc en relief, divisé en groupes creusés. */
+#cdePanel {
+  background-color: {{panel}};
+  color: {{panel_fg}};
+  border: 1px solid {{panel_edge}};
+  border-bottom-width: 0;
+  border-radius: 12px 12px 0 0;
+  box-shadow: 0 -2px 10px 0 rgba(0, 0, 0, 0.25);
+  padding: 5px 8px;
+  spacing: 8px;
+}
+#cdePanel .cde-group, #cdePanel .cde-center { spacing: 3px; }
+#cdePanel .cde-center {
+  background-color: {{panel_well}};
+  border-radius: 8px;
+  padding: 4px 6px;
+  spacing: 6px;
+  box-shadow: inset 0 1px 2px 0 {{shade}};
+}
+
+.cde-button {
+  color: {{panel_fg}};
+  border-radius: 7px;
+  padding: 5px;
+  transition-duration: 120ms;
+}
+.cde-button:hover, .cde-button:focus { background-color: {{panel_hover}}; }
+.cde-button:active, .cde-button:checked { background-color: {{panel_well}}; box-shadow: inset 0 1px 2px 0 {{shade}}; }
+
+.cde-clock { background-color: {{panel_well}}; padding: 4px 12px; box-shadow: inset 0 1px 2px 0 {{shade}}; }
+.cde-time { font-size: 1.25em; font-weight: bold; font-feature-settings: "tnum"; }
+.cde-date { font-size: 0.8em; }
+
+.cde-running { width: 14px; height: 3px; border-radius: 1px; background-color: {{panel_mark}}; }
+.cde-launcher.cde-focused { background-color: {{panel_hover}}; }
+
+.cde-action { padding: 5px; border-radius: 5px; }
+.cde-workspace {
+  min-width: 40px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-size: 0.85em;
+  font-weight: bold;
+  background-color: {{panel}};
+  box-shadow: inset 0 1px 0 0 {{light}};
+}
+.cde-workspace-1:checked { background-color: {{ws1}}; color: {{ws1_fg}}; }
+.cde-workspace-2:checked { background-color: {{ws2}}; color: {{ws2_fg}}; }
+.cde-workspace-3:checked { background-color: {{ws3}}; color: {{ws3_fg}}; }
+.cde-workspace-4:checked { background-color: {{ws4}}; color: {{ws4_fg}}; }
+
+.cde-drawer { padding: 2px 7px 5px 7px; }
+.cde-drawer-scroll { max-height: 420px; }
+.cde-tooltip { padding: 5px 10px; }

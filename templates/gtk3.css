@@ -1,0 +1,92 @@
+@define-color theme_bg_color {{window}};
+@define-color theme_fg_color {{fg}};
+@define-color theme_base_color {{view}};
+@define-color theme_text_color {{fg}};
+@define-color theme_selected_bg_color {{accent}};
+@define-color theme_selected_fg_color {{accent_fg}};
+@define-color theme_unfocused_bg_color {{window}};
+@define-color theme_unfocused_fg_color {{dim}};
+@define-color theme_unfocused_base_color {{view}};
+@define-color borders {{border}};
+@define-color unfocused_borders {{border}};
+
+window.background, dialog, .background { background-color: {{window}}; color: {{fg}}; }
+.view, textview text, iconview, treeview.view { background-color: {{view}}; color: {{fg}}; }
+label { caret-color: currentColor; }
+
+headerbar, .titlebar {
+  background: {{title}};
+  color: {{title_fg}};
+  border: none;
+  border-radius: 8px 8px 0 0;
+  box-shadow: inset 0 1px {{light}}, inset 0 -1px {{shade}};
+  text-shadow: none;
+}
+headerbar:backdrop, .titlebar:backdrop { background: {{title_backdrop}}; color: {{title_backdrop_fg}}; }
+.maximized headerbar, .tiled headerbar, .maximized .titlebar { border-radius: 0; }
+decoration { border-radius: 8px 8px 0 0; }
+
+button, button:backdrop {
+  background: {{raised}};
+  color: {{fg}};
+  border: 1px solid {{border}};
+  border-radius: 5px;
+  box-shadow: inset 0 1px {{light}}, inset 0 -1px {{shade}};
+  text-shadow: none;
+  -gtk-icon-shadow: none;
+}
+button:hover { background: {{raised_hover}}; }
+button:active, button:checked { background: {{sidebar}}; box-shadow: inset 0 1px {{shade}}; }
+button:disabled { color: alpha({{fg}}, 0.45); box-shadow: none; }
+button.flat, button.flat:backdrop { background: transparent; border-color: transparent; box-shadow: none; }
+button.flat:hover { background: alpha(currentColor, 0.1); }
+button.suggested-action, button.suggested-action:backdrop { background: {{accent}}; color: {{accent_fg}}; }
+button.destructive-action, button.destructive-action:backdrop { background: #b3261e; color: #ffffff; }
+headerbar button, headerbar button:backdrop, .titlebar button, .titlebar button:backdrop {
+  background: alpha(currentColor, 0.08);
+  color: inherit;
+  border-color: transparent;
+}
+headerbar button:hover, .titlebar button:hover { background: alpha(currentColor, 0.18); }
+headerbar button.suggested-action { background: {{accent}}; color: {{accent_fg}}; }
+headerbar button.titlebutton, .titlebar button.titlebutton {
+  min-width: 22px; min-height: 22px; padding: 0; margin: 0 2px; border-radius: 4px;
+}
+
+entry, spinbutton, entry:backdrop, spinbutton:backdrop {
+  background: {{view}};
+  color: {{fg}};
+  border: 1px solid {{border}};
+  border-radius: 5px;
+  box-shadow: inset 0 1px {{shade}};
+}
+entry:focus, spinbutton:focus { border-color: {{accent}}; box-shadow: inset 0 0 0 1px {{accent}}; }
+spinbutton button, spinbutton button:backdrop { background: transparent; border: none; border-radius: 0; box-shadow: none; }
+
+switch { background: {{view}}; border: 1px solid {{border}}; border-radius: 5px; box-shadow: inset 0 1px {{shade}}; }
+switch:checked { background: {{accent}}; color: {{accent_fg}}; }
+switch:disabled, check:disabled, radio:disabled, scale:disabled { opacity: 0.5; }
+switch slider { background: {{raised_hover}}; border: 1px solid {{border}}; border-radius: 4px; box-shadow: inset 0 1px {{light}}; }
+scale slider { background: {{raised_hover}}; border: 1px solid {{border}}; border-radius: 4px; box-shadow: inset 0 1px {{light}}; }
+scale trough, progressbar trough { background: {{border}}; border: none; border-radius: 3px; }
+scale highlight, progressbar progress { background: {{accent}}; border: none; border-radius: 3px; }
+check, radio { background: {{view}}; color: {{accent_fg}}; border: 1px solid {{dim}}; box-shadow: none; }
+check { border-radius: 4px; }
+check:checked, radio:checked, check:indeterminate { background: {{accent}}; color: {{accent_fg}}; border-color: {{accent}}; }
+
+menu, .menu, .context-menu, popover.background { background: {{popover}}; color: {{fg}}; border: 1px solid {{border}}; border-radius: 7px; }
+menuitem:hover, modelbutton:hover { background: {{accent}}; color: {{accent_fg}}; }
+menubar { background: {{window}}; color: {{fg}}; box-shadow: inset 0 -1px {{border}}; }
+
+notebook > header { background: {{sidebar}}; border-color: {{border}}; }
+notebook > header > tabs > tab { color: {{dim}}; }
+notebook > header > tabs > tab:checked { background: {{window}}; color: {{fg}}; box-shadow: inset 0 2px {{accent}}; }
+notebook > stack:not(:only-child) { background: {{window}}; }
+
+.sidebar, stacksidebar, placessidebar list { background: {{sidebar}}; }
+row:selected, .view:selected, treeview.view:selected, text selection, entry selection, label selection { background: {{accent}}; color: {{accent_fg}}; }
+toolbar, .toolbar, actionbar > revealer > box { background: {{window}}; border-color: {{border}}; }
+frame > border, .frame { border-color: {{border}}; }
+scrollbar { background: {{window}}; border-color: {{border}}; }
+scrollbar slider { background: {{dim}}; border-radius: 3px; }
+tooltip, tooltip.background { background: {{popover}}; color: {{fg}}; border-radius: 5px; }

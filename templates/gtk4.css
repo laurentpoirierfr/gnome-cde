@@ -1,0 +1,129 @@
+
+/* Barre de titre : la couleur dit quelle fenêtre est active, comme sous CDE. */
+headerbar,
+toolbarview > .top-bar.raised,
+toolbarview > .top-bar headerbar {
+  background-color: var(--headerbar-bg-color);
+  color: var(--headerbar-fg-color);
+  box-shadow: var(--cde-bevel);
+}
+headerbar:backdrop,
+toolbarview > .top-bar.raised:backdrop,
+toolbarview > .top-bar headerbar:backdrop {
+  background-color: var(--headerbar-backdrop-color);
+  color: var(--cde-title-backdrop-fg);
+}
+toolbarview > .top-bar.raised:not(:backdrop) { color: var(--headerbar-fg-color); }
+headerbar:backdrop > windowhandle { filter: none; }
+
+/* Boutons de fenêtre : carrés et en relief. */
+windowcontrols { border-spacing: 4px; }
+windowcontrols > button { min-width: 24px; min-height: 24px; padding: 0; margin: 0; }
+windowcontrols > button > image,
+windowcontrols > button.close > image {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  border-radius: 4px;
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+  box-shadow: var(--cde-bevel);
+}
+windowcontrols > button:hover > image { background-color: color-mix(in srgb, currentColor 20%, transparent); }
+windowcontrols > button:active > image { box-shadow: var(--cde-sunken); }
+windowcontrols > button.close:hover > image { background-color: var(--destructive-bg-color); color: var(--destructive-fg-color); }
+
+/* Boutons en relief, enfoncés quand ils sont actifs. */
+button,
+menubutton > button,
+splitbutton,
+dropdown > button,
+.linked > button { border-radius: 5px; }
+button.pill, button.circular { border-radius: 6px; }
+
+/* Chaque conteneur règle l'aspect de ses boutons par ces variables héritées. */
+window, popover, .background {
+  --cde-btn: var(--cde-raised);
+  --cde-btn-hover: var(--cde-raised-hover);
+  --cde-btn-bevel: var(--cde-bevel);
+  --cde-btn-sunken: var(--cde-sunken);
+}
+headerbar {
+  --cde-btn: color-mix(in srgb, currentColor 9%, transparent);
+  --cde-btn-hover: color-mix(in srgb, currentColor 18%, transparent);
+}
+menubutton.flat, splitbutton.flat, spinbutton, tabbar, infobar, calendar,
+windowcontrols, dropdown.flat {
+  --cde-btn: transparent;
+  --cde-btn-hover: color-mix(in srgb, currentColor 12%, transparent);
+  --cde-btn-bevel: none;
+  --cde-btn-sunken: none;
+}
+windowcontrols { --cde-btn-hover: transparent; }
+
+button:not(.flat):not(.suggested-action):not(.destructive-action):not(.card):not(.opaque):not(.osd) {
+  background-color: var(--cde-btn);
+  box-shadow: var(--cde-btn-bevel);
+}
+button:not(.flat):not(.suggested-action):not(.destructive-action):not(.card):not(.opaque):not(.osd):hover,
+button:not(.flat):not(.suggested-action):not(.destructive-action):not(.card):not(.opaque):not(.osd):checked { background-color: var(--cde-btn-hover); }
+button:not(.flat):not(.suggested-action):not(.destructive-action):not(.card):not(.opaque):not(.osd):active,
+button:not(.flat):not(.suggested-action):not(.destructive-action):not(.card):not(.opaque):not(.osd):checked { box-shadow: var(--cde-btn-sunken); }
+button.suggested-action,
+button.destructive-action,
+button.opaque { box-shadow: var(--cde-bevel); }
+button.suggested-action:active,
+button.destructive-action:active,
+button.opaque:active { box-shadow: var(--cde-sunken); }
+
+/* Champs creusés. */
+entry, spinbutton, .text-entry {
+  border-radius: 5px;
+  background-color: var(--view-bg-color);
+  box-shadow: var(--cde-sunken), inset 0 0 0 1px color-mix(in srgb, var(--cde-edge) 60%, transparent);
+}
+
+row spinbutton, row.entry .text { background-color: transparent; box-shadow: none; }
+
+/* Interrupteurs et curseurs rectangulaires, avec l'encoche Motif. */
+switch { border-radius: 5px; box-shadow: var(--cde-sunken); }
+switch:not(:checked) { background-color: color-mix(in srgb, var(--cde-edge) 75%, var(--view-bg-color)); }
+switch > slider {
+  border-radius: 4px;
+  background-color: var(--cde-raised-hover);
+  background-image: linear-gradient(to right,
+    transparent calc(50% - 1px), var(--cde-shade) calc(50% - 1px),
+    var(--cde-shade) 50%, var(--cde-light) 50%,
+    var(--cde-light) calc(50% + 1px), transparent calc(50% + 1px));
+  box-shadow: var(--cde-bevel), 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+scale > trough, scale > trough > highlight,
+progressbar > trough, progressbar > trough > progress,
+levelbar > trough, levelbar > trough > block { border-radius: 3px; }
+scale > trough { box-shadow: var(--cde-sunken); }
+scale > trough > slider {
+  border-radius: 4px;
+  background-color: var(--cde-raised-hover);
+  box-shadow: var(--cde-bevel), 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+scale.horizontal > trough > slider {
+  background-image: linear-gradient(to right,
+    transparent calc(50% - 1px), var(--cde-shade) calc(50% - 1px),
+    var(--cde-shade) 50%, var(--cde-light) 50%,
+    var(--cde-light) calc(50% + 1px), transparent calc(50% + 1px));
+}
+scrollbar > range > trough > slider { border-radius: 3px; }
+checkbutton > check { border-radius: 4px; }
+
+/* Surfaces. */
+.card, list.boxed-list, list.content { border-radius: 7px; }
+list.boxed-list > row:first-child { border-top-left-radius: 7px; border-top-right-radius: 7px; }
+list.boxed-list > row:last-child { border-bottom-left-radius: 7px; border-bottom-right-radius: 7px; }
+popover > contents { border-radius: 7px; }
+popover.menu modelbutton { border-radius: 4px; }
+.navigation-sidebar > row, .navigation-sidebar row { border-radius: 5px; }
+.navigation-sidebar > row:selected, .navigation-sidebar row:selected {
+  background-color: var(--accent-bg-color);
+  color: var(--accent-fg-color);
+}
+viewswitcher button, toggle-group, toggle-group > toggle { border-radius: 5px; }
+toast { border-radius: 7px; }
