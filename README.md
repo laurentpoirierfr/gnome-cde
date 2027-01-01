@@ -81,6 +81,8 @@ dock.
 Some Snap and Flatpak applications do not read these files. GTK 3 does not follow
 light/dark changes live: run `install` again.
 
+See the [changelog](CHANGELOG.md) for what each version brings.
+
 ## Development
 
 | File | Role |

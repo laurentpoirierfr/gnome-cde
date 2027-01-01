@@ -1,0 +1,26 @@
+# Changelog
+
+## 0.1.0
+
+First release. Built for GNOME 50 (Ubuntu 26.04, Wayland) and tested so far only
+in an isolated Shell, not yet in everyday use. GNOME 48 and 49 are untested.
+
+- **Theme**: GNOME Shell, Ubuntu Dock, GTK 4/libadwaita and GTK 3, in light and
+  dark, derived from eight original CDE palettes or any `.dp` file, with text
+  contrast of at least 4.5:1.
+- **Windows**: coloured Motif-style frame with notched corners, close button on
+  the left (optional).
+- **Icons, pointers and wallpapers** generated in the palette's colours,
+  including modern redraws of the CDE application icons and an animated hourglass.
+- **Style manager**: a window to pick a palette and every option below.
+- **Front panel** (optional): launchers, workspaces and application drawers, in
+  place of Ubuntu Dock.
+- **Workspace menu** (optional): right-click the background for applications.
+  Desktop icons are hidden while it is enabled.
+- **Mouse** (optional): activate, and raise, the window under the pointer.
+- **Clean removal**: `uninstall` restores the previous settings.
+- English and French.
+
+Known limitations: some Snap and Flatpak applications ignore the theme, and GTK 3
+applications need a new `install` after switching between light and dark.
+Multi-monitor setups and tiled windows are untested.

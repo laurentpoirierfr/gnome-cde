@@ -83,6 +83,8 @@ d'ensemble, il laisse la place au dock de GNOME.
 Les applications Snap et Flatpak ne lisent pas toutes ces fichiers, et
 GTK 3 ne suit pas le passage clair/sombre à chaud (relancer `install`).
 
+Le [journal des changements](CHANGELOG.md) (en anglais) détaille chaque version.
+
 ## Développement
 
 | Fichier | Rôle |

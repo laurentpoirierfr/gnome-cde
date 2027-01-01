@@ -1,13 +1,14 @@
 import ast
 import gettext
 import io
+import json
 import re
 import xml.etree.ElementTree as ElementTree
 import tempfile
 import unittest
 from pathlib import Path
 
-from gnome_cde import cursors, i18n
+from gnome_cde import __version__, cursors, i18n
 from gnome_cde.build import ROOT, build, palettes
 from gnome_cde.color import Color, contrast
 from gnome_cde.palette import derive, load
@@ -62,6 +63,12 @@ class ThemeTest(unittest.TestCase):
                 # Rien ne doit être rogné par le bord de l'image.
                 edge = [pixels[(a * 32 + b) * 4 + 3] for i in range(32) for a, b in ((0, i), (31, i), (i, 0), (i, 31))]
                 self.assertLess(max(edge), 200)
+
+    def test_version(self):
+        for name in ("extension", "panel", "menu"):
+            metadata = json.loads((ROOT / name / "metadata.json").read_text())
+            self.assertEqual(metadata["version-name"], __version__, name)
+        self.assertIn(f"\n## {__version__}\n", (ROOT / "CHANGELOG.md").read_text())
 
     def test_translations_are_complete(self):
         used = {"Style Manager", "Palette, light or dark mode, and front panel"}  # .desktop

@@ -2,7 +2,7 @@ import argparse
 import subprocess
 import sys
 
-from . import installer
+from . import __version__, installer
 from .build import ROOT, build, find_palette, palettes
 from .i18n import _
 
@@ -34,6 +34,7 @@ def _style(_args):
 
 def main():
     parser = argparse.ArgumentParser(prog="gnome-cde", description=_("A GNOME theme inspired by CDE."))
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(required=True)
     for name, run, text in (
         ("style", _style, _("open the style manager")),
