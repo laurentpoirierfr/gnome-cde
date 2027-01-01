@@ -137,6 +137,88 @@ async function shootMouse() {
     }
 }
 
+// Menu du fond, par de vrais clics droits.
+async function shootMenu() {
+    await wait(1500);
+    const seat = Clutter.get_default_backend().get_default_seat();
+    const pointer = seat.create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+    const click = async (x, y, button) => {
+        for (const px of [x - 1, x]) {
+            pointer.notify_absolute_motion(GLib.get_monotonic_time(), px, y);
+            await wait(60);
+        }
+        pointer.notify_button(GLib.get_monotonic_time(), button, Clutter.ButtonState.PRESSED);
+        await wait(60);
+        pointer.notify_button(GLib.get_monotonic_time(), button, Clutter.ButtonState.RELEASED);
+        await wait(700);
+    };
+    const menu = () => Main.layoutManager._bgManagers[0].backgroundActor._backgroundMenu;
+    const items = () => menu()._getMenuItems();
+    const labels = () => items().map(i => i.label?.text ?? '').filter(Boolean).join(' | ');
+    const lists = () => menu()._cdeLists;
+    const at = actor => {
+        const [x, y] = actor.get_transformed_position();
+        return [Math.round(x) + 60, Math.round(y) + 15];
+    };
+    const hover = async (x, y) => {
+        for (const px of [x - 2, x]) {
+            pointer.notify_absolute_motion(GLib.get_monotonic_time(), px, y);
+            await wait(60);
+        }
+        await wait(500);
+    };
+    const report = what => {
+        const list = lists()?.activeMenu;
+        const box = list?.actor.get_transformed_extents();
+        console.log(`shots: ${what} : menu ${menu().isOpen}, liste ${list?.sourceActor.label.text ?? 'aucune'}` +
+            (box ? ` de ${Math.round(box.get_y())} à ${Math.round(box.get_y() + box.get_height())}` : ''));
+    };
+
+    // Le menu doit suivre le pointeur à chaque ouverture.
+    for (const [x, y] of [[300, 120], [900, 260]]) {
+        const proto = Object.getPrototypeOf(menu());
+        const open = proto.open;
+        proto.open = function (...args) {
+            const start = GLib.get_monotonic_time();
+            open.apply(this, args);
+            console.log(`shots: ouverture en ${Math.round((GLib.get_monotonic_time() - start) / 1000)} ms`);
+        };
+        await click(x, y, Clutter.BUTTON_SECONDARY);
+        proto.open = open;
+        console.log(`shots: clic en ${x},${y}, menu en ${menu().actor.get_transformed_position()}`);
+        await click(1400, 600, Clutter.BUTTON_PRIMARY);
+        console.log(`shots: clic ailleurs, menu ${menu().isOpen}`);
+    }
+    await click(600, 200, Clutter.BUTTON_SECONDARY);
+    console.log(`shots: menu ouvert ${menu().isOpen} : ${labels()}`);
+    await shoot('menu');
+    await click(...at(items()[1]), Clutter.BUTTON_PRIMARY);
+    report('clic sur la première catégorie');
+    await hover(...at(items()[7]));
+    report('survol de la dernière');
+    await shoot('menu-categorie');
+    await hover(...at(items()[9]));
+    report('retour sur une action');
+    await click(...at(items()[7]), Clutter.BUTTON_PRIMARY);
+    await click(1400, 300, Clutter.BUTTON_PRIMARY);
+    report('clic ailleurs');
+    await click(1560, 780, Clutter.BUTTON_SECONDARY);
+    await click(...at(items()[7]), Clutter.BUTTON_PRIMARY);
+    report('près du coin');
+    await shoot('menu-bord');
+    const choice = lists().activeMenu.box.get_children().at(-1).child.get_children()
+        .find(i => i.get_children().some(c => c.text?.startsWith('Calc')));
+    await click(...at(choice), Clutter.BUTTON_PRIMARY);
+    await wait(2500);
+    report('application choisie');
+    console.log(`shots: fenêtres ${global.get_window_actors().map(a => a.meta_window.title)}, modale ${Main.modalCount}`);
+
+    Main.extensionManager.disableExtension('gnome-cde-menu@theme');
+    await wait(500);
+    await click(20, 850, Clutter.BUTTON_SECONDARY);
+    console.log(`shots: sans l'extension : ${labels()}`);
+}
+
 // Le gestionnaire change la palette d'un Shell en marche (voir demo_style.py).
 async function shootStyle() {
     Gio.Subprocess.new(['python3', `${GLib.getenv('CDE_TOOLS')}/demo_style.py`],
@@ -161,6 +243,8 @@ async function run() {
     Main.overview.hide();
     if (GLib.getenv('CDE_SCENE') === 'style')
         return shootStyle();
+    if (GLib.getenv('CDE_SCENE') === 'menu')
+        return shootMenu();
     await launchDemos();
     if (GLib.getenv('CDE_SCENE') === 'souris')
         return shootMouse();

@@ -2,6 +2,7 @@
 
 import ast
 import json
+import time
 import os
 import shutil
 import subprocess
@@ -9,16 +10,20 @@ import tempfile
 from pathlib import Path
 
 from . import i18n
-from .build import PANEL_UUID, ROOT, THEME, UUID, build, find_palette
+from .build import MENU_UUID, PANEL_UUID, ROOT, THEME, UUID, build, find_palette
 from .i18n import _
 
 IFACE = "org.gnome.desktop.interface"
 BACKGROUND = "org.gnome.desktop.background"
 WINDOWS = "org.gnome.desktop.wm.preferences"
 SHELL = "org.gnome.shell"
-DOCK_UUID = "ubuntu-dock@ubuntu.com"
+# Extensions optionnelles : ce qu'elles remplacent, et la note prise dans l'état.
+REPLACES = {
+    PANEL_UUID: ("ubuntu-dock@ubuntu.com", "dock_disabled"),
+    MENU_UUID: ("ding@rastersoft.com", "icons_disabled"),
+}
 APP_ID = "org.gnomecde.Style"
-PROGRAM = ("gnome-cde", "gnome_cde", "palettes", "po", "templates", "extension", "panel")
+PROGRAM = ("gnome-cde", "gnome_cde", "palettes", "po", "templates", "extension", "panel", "menu")
 MARK = "/* gnome-cde */\n"
 
 
@@ -32,6 +37,7 @@ def _paths():
         "icons": data / "icons" / THEME,
         "extension": data / "gnome-shell/extensions" / UUID,
         "panel": data / "gnome-shell/extensions" / PANEL_UUID,
+        "menu": data / "gnome-shell/extensions" / MENU_UUID,
         "backgrounds": data / "backgrounds" / THEME,
         "app": data / "gnome-cde/app",
         "launcher": data / "applications" / f"{APP_ID}.desktop",
@@ -57,14 +63,15 @@ def _list_toggle(key, uuid, present):
     return True
 
 
-def _set_panel(state, enabled):
-    """Le panneau frontal prend la place d'Ubuntu Dock, et la lui rend."""
-    _list_toggle("enabled-extensions", PANEL_UUID, enabled)
+def _set_optional(state, uuid, enabled):
+    """Active une extension à la place d'une autre, ou rend la place."""
+    replaced, note = REPLACES[uuid]
+    _list_toggle("enabled-extensions", uuid, enabled)
     if enabled:
-        if _list_toggle("disabled-extensions", DOCK_UUID, True):
-            state["dock_disabled"] = True
-    elif state.pop("dock_disabled", False):
-        _list_toggle("disabled-extensions", DOCK_UUID, False)
+        if _list_toggle("disabled-extensions", replaced, True):
+            state[note] = True
+    elif state.pop(note, False):
+        _list_toggle("disabled-extensions", replaced, False)
 
 
 def _replace_dir(source, target):
@@ -115,13 +122,26 @@ def _install_program(paths):
 def _reload_shell(uuids):
     """Fait relire leurs styles aux extensions actives ; faux si l'une d'elles
     est encore inconnue du Shell, qui demande alors une reconnexion."""
-    for uuid in uuids:
-        if subprocess.run(("gnome-extensions", "info", uuid), capture_output=True).returncode:
-            return False
-    for action in ("disable", "enable"):
-        for uuid in uuids:
+    known = [uuid for uuid in uuids if not subprocess.run(
+        ("gnome-extensions", "info", uuid), capture_output=True).returncode]
+    # Le Shell traite ces demandes en différé : enchaîner sans attendre la fin
+    # de la précédente lui ferait arrêter ou démarrer deux fois une extension.
+    for action, state in (("disable", "INACTIVE"), ("enable", "ACTIVE")):
+        for uuid in known:
             subprocess.run(("gnome-extensions", action, uuid), capture_output=True)
-    return True
+            _wait_state(uuid, state)
+    return known == uuids
+
+
+def _wait_state(uuid, state, timeout=3):
+    """Attend qu'une extension ait atteint cet état, sans jamais bloquer."""
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        info = subprocess.run(("gnome-extensions", "info", uuid), capture_output=True,
+                              text=True, env={**os.environ, "LC_ALL": "C"}).stdout
+        if f"State: {state}" in info:
+            return
+        time.sleep(0.05)
 
 
 def _read_state(paths):
@@ -138,18 +158,19 @@ def current():
     """Choix installés ; palette None si le thème est absent."""
     state = _read_state(_paths())
     return {"palette": state.get("palette"), "panel": state.get("panel", False),
-            "close_left": state.get("close_left", True),
+            "close_left": state.get("close_left", True), "menu": state.get("menu", False),
             "hover_focus": _run("gsettings", "get", WINDOWS, "focus-mode") != "'click'",
             "auto_raise": _run("gsettings", "get", WINDOWS, "auto-raise") == "true"}
 
 
 def apply(palette, panel=False, dark=None, close_left=None,
-          hover_focus=None, auto_raise=None):
+          hover_focus=None, auto_raise=None, menu=None):
     """Installe une palette. `dark` règle aussi le mode du bureau, sauf None.
 
     `close_left` place le bouton fermer à gauche, `hover_focus` active la
-    fenêtre sous le pointeur et `auto_raise` la fait passer devant. Pour ces
-    trois-là, None garde le choix en place.
+    fenêtre sous le pointeur et `auto_raise` la fait passer devant. `menu`
+    installe le menu du fond à la place des icônes de bureau. Pour ces quatre-là,
+    None garde le choix en place.
 
     Renvoie vrai si le Shell a tout pris en compte sans reconnexion.
     """
@@ -157,6 +178,8 @@ def apply(palette, panel=False, dark=None, close_left=None,
     source = find_palette(palette)
     if close_left is None:
         close_left = current()["close_left"]
+    if menu is None:
+        menu = current()["menu"]
     with tempfile.TemporaryDirectory() as tmp:
         out = build(source, Path(tmp) / "gnome-cde")
         _install_gtk4(out / "gtk-4.0/gtk.css", paths["gtk4"])
@@ -165,6 +188,7 @@ def apply(palette, panel=False, dark=None, close_left=None,
         _replace_dir(out / "icons" / THEME, paths["icons"])
         _replace_dir(out / "extension", paths["extension"])
         _replace_dir(out / "panel", paths["panel"])
+        _replace_dir(out / "menu", paths["menu"])
         _replace_dir(out / "backgrounds", paths["backgrounds"])
     _install_program(paths)
 
@@ -189,9 +213,10 @@ def apply(palette, panel=False, dark=None, close_left=None,
     known = {(s, k) for s, k, _ in state["settings"]}
     state["settings"] += [[s, k, _run("gsettings", "get", s, k)]
                           for s, k in wanted if (s, k) not in known]
-    _set_panel(state, panel)
+    _set_optional(state, PANEL_UUID, panel)
+    _set_optional(state, MENU_UUID, menu)
     state |= {"palette": palette if source.parent == ROOT / "palettes" else str(source.resolve()),
-              "panel": panel, "close_left": close_left}
+              "panel": panel, "close_left": close_left, "menu": menu}
     paths["state"].parent.mkdir(parents=True, exist_ok=True)
     paths["state"].write_text(json.dumps(state, indent=2) + "\n")
 
@@ -200,7 +225,7 @@ def apply(palette, panel=False, dark=None, close_left=None,
     for (schema, key), value in wanted.items():
         _run("gsettings", "set", schema, key, value)
     _list_toggle("enabled-extensions", UUID, True)
-    return _reload_shell([UUID, PANEL_UUID] if panel else [UUID])
+    return _reload_shell([UUID] + [PANEL_UUID] * panel + [MENU_UUID] * menu)
 
 
 def remove():
@@ -209,7 +234,8 @@ def remove():
     _list_toggle("enabled-extensions", UUID, False)
     if paths["state"].exists():
         state = _read_state(paths)
-        _set_panel(state, False)
+        for uuid in REPLACES:
+            _set_optional(state, uuid, False)
         for schema, key, value in state["settings"]:
             _run("gsettings", "set", schema, key, value)
     gtk4 = paths["gtk4"]
@@ -218,7 +244,7 @@ def remove():
         backup = gtk4.with_name("gtk.css.avant-gnome-cde")
         if backup.is_symlink() or backup.exists():
             backup.rename(gtk4)
-    for name in ("theme", "theme_dark", "icons", "extension", "panel", "backgrounds", "app"):
+    for name in ("theme", "theme_dark", "icons", "extension", "panel", "menu", "backgrounds", "app"):
         shutil.rmtree(paths[name], ignore_errors=True)
     paths["launcher"].unlink(missing_ok=True)
     shutil.rmtree(paths["state"].parent, ignore_errors=True)

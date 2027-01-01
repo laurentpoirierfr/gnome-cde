@@ -49,6 +49,19 @@ Cadre coloré avec encoches aux coins, bouton fermer à gauche, réduire et agra
 gestionnaire de style, ou `install --no-close-left`, remet les trois boutons à
 droite ; ce choix est conservé d'une palette à l'autre.
 
+### Menu de l'espace de travail (optionnel)
+
+Un clic droit sur le fond, comme sous CDE, donne les applications par catégorie,
+l'exécution d'une commande, le gestionnaire de style, les réglages et la session.
+Il s'active dans le gestionnaire de style ou par `install --menu`.
+
+C'est normalement l'extension des icônes de bureau qui reçoit ces clics ; elle est
+donc arrêtée tant que le menu est actif : **les icônes ne s'affichent plus sur le
+bureau**, mais les fichiers restent dans le dossier Bureau. Désactiver le menu les
+ramène.
+
+![Menu de l'espace de travail](docs/menu.png)
+
 ### Souris
 
 Les pointeurs prennent les couleurs de la palette, sablier compris. Comme sous
@@ -81,6 +94,7 @@ GTK 3 ne suit pas le passage clair/sombre à chaud (relancer `install`).
 | `templates/*.css` | styles du Shell, de GTK 4 et de GTK 3 |
 | `gnome_cde/wallpaper.py` | fonds d'écran SVG |
 | `gnome_cde/icons.py` | icônes SVG |
+| `menu/` | extension du menu de l'espace de travail |
 | `gnome_cde/cursors.py` | pointeurs de souris, dessinés et rastérisés |
 | `extension/` | extension qui charge le style du Shell |
 | `panel/` | extension du panneau frontal |

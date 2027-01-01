@@ -69,7 +69,8 @@ class ThemeTest(unittest.TestCase):
             for node in ast.walk(ast.parse(path.read_text())):
                 if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "_":
                     used.add(node.args[0].value)
-        used |= set(re.findall(r"\b_\('([^']+)'\)", (ROOT / "panel/extension.js").read_text()))
+        for name in ("panel", "menu"):
+            used |= set(re.findall(r"\b_\('([^']+)'\)", (ROOT / name / "extension.js").read_text()))
         used |= set(re.findall(r"name: '([^']+)'", (ROOT / "panel/drawers.js").read_text()))
         fields = re.compile(r"\{\w+[^}]*\}|%d")
         for language, entries in i18n.catalogs().items():

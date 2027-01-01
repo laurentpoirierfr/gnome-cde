@@ -10,6 +10,7 @@ from .i18n import _
 ROOT = Path(__file__).resolve().parent.parent
 UUID = "gnome-cde@theme"
 PANEL_UUID = "gnome-cde-panel@theme"
+MENU_UUID = "gnome-cde-menu@theme"
 THEME = "gnome-cde"
 _VAR = re.compile(r"\{\{(\w+)\}\}")
 
@@ -58,7 +59,7 @@ def build(palette_path, out):
     colors = palette.load(palette_path)
     light, dark = palette.derive(colors, False), palette.derive(colors, True)
     template = {n: (ROOT / "templates" / f"{n}.css").read_text()
-                for n in ("gtk4-vars", "gtk4", "gtk3", "shell", "panel")}
+                for n in ("gtk4-vars", "gtk4", "gtk3", "shell", "panel", "menu")}
 
     files = {
         "gtk-4.0/gtk.css": "\n".join((
@@ -87,6 +88,7 @@ def build(palette_path, out):
     for variant, values in (("light", light), ("dark", dark)):
         files[f"extension/stylesheet-{variant}.css"] = fill(template["shell"], values)
         files[f"panel/stylesheet-{variant}.css"] = fill(template["panel"], values)
+        files[f"menu/stylesheet-{variant}.css"] = fill(template["menu"], values)
 
     files[f"icons/{THEME}/index.theme"] = icons.INDEX.format(name=THEME)
     for name, svg in icons.render(light).items():
@@ -102,10 +104,12 @@ def build(palette_path, out):
         (pointers / name).write_bytes(data)
         for alias in cursors.ALIASES.get(name, "").split():
             (pointers / alias).symlink_to(name)
-    for name in ("extension", "panel"):
+    for name in ("extension", "panel", "menu"):
         shutil.copytree(ROOT / name, out / name, dirs_exist_ok=True)
+    shutil.copy2(ROOT / "panel/drawers.js", out / "menu")
     for language, entries in i18n.catalogs().items():
-        target = out / "panel/locale" / language / "LC_MESSAGES" / f"{i18n.DOMAIN}.mo"
-        target.parent.mkdir(parents=True)
-        target.write_bytes(i18n.compile_mo(entries))
+        for name in ("panel", "menu"):
+            target = out / name / "locale" / language / "LC_MESSAGES" / f"{i18n.DOMAIN}.mo"
+            target.parent.mkdir(parents=True)
+            target.write_bytes(i18n.compile_mo(entries))
     return out

@@ -75,6 +75,8 @@ class StyleWindow(Adw.ApplicationWindow):
         self._mode.set_active_name("dark" if installer.is_dark() else "light")
         self._panel = Adw.SwitchRow(title=_("Front Panel"), active=installed["panel"],
                                     subtitle=_("Launchers, workspaces and drawers, in place of Ubuntu Dock"))
+        self._menu = Adw.SwitchRow(title=_("Workspace Menu"), active=installed["menu"],
+                                   subtitle=_("Right-click the background for applications; hides desktop icons"))
         self._close_left = Adw.SwitchRow(title=_("Close Button on the Left"), active=installed["close_left"],
                                          subtitle=_("CDE layout; otherwise all three buttons are on the right"))
         self._hover = Adw.SwitchRow(title=_("Activate Windows on Hover"), active=installed["hover_focus"],
@@ -109,6 +111,7 @@ class StyleWindow(Adw.ApplicationWindow):
         mode.add_suffix(self._mode)
         desktop.add(mode)
         desktop.add(self._panel)
+        desktop.add(self._menu)
         desktop.add(self._close_left)
         page.add(desktop)
 
@@ -185,7 +188,7 @@ class StyleWindow(Adw.ApplicationWindow):
 
     def _do_apply(self):
         choice = (self._selected, self._panel.get_active(), self.dark, self._close_left.get_active(),
-                  self._hover.get_active(), self._raise.get_active())
+                  self._hover.get_active(), self._raise.get_active(), self._menu.get_active())
 
         def task():
             if installer.apply(*choice):

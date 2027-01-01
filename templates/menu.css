@@ -1,0 +1,3 @@
+/* Menu de l'espace de travail ; les listes longues défilent. */
+.cde-menu { min-width: 250px; }
+.cde-drawer-scroll { max-height: 420px; }

@@ -189,3 +189,21 @@ msgstr "Après un court délai, la fenêtre active passe au premier plan"
 
 msgid "Mouse"
 msgstr "Souris"
+
+msgid "open the CDE menu by right-clicking the background, in place of desktop icons"
+msgstr "ouvre le menu CDE par un clic droit sur le fond, à la place des icônes de bureau"
+
+msgid "Workspace Menu"
+msgstr "Menu de l'espace de travail"
+
+msgid "Right-click the background for applications; hides desktop icons"
+msgstr "Clic droit sur le fond pour les applications ; masque les icônes de bureau"
+
+msgid "Run a Command…"
+msgstr "Exécuter une commande…"
+
+msgid "Display Settings"
+msgstr "Paramètres d'affichage"
+
+msgid "Settings"
+msgstr "Paramètres"

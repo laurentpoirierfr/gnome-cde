@@ -12,7 +12,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.js';
 
-import {DRAWERS, drawerFor} from './drawers.js';
+import {appsByDrawer, appsMenu} from './drawers.js';
 
 const ICON_SIZE = 36;
 const MAX_FAVORITES = 6;
@@ -253,18 +253,9 @@ class FrontPanel {
     }
 
     _buildDrawers() {
-        const contents = new Map(DRAWERS.map(({id}) => [id, []]));
-        for (const info of this._appSystem.get_installed()) {
-            const app = info.should_show() && this._appSystem.lookup_app(info.get_id());
-            if (app)
-                contents.get(drawerFor(info.get_categories())).push(app);
-        }
         this._drawers.destroy_all_children();
-        for (const {id, name, icon} of DRAWERS) {
-            const apps = contents.get(id).sort((a, b) => a.get_name().localeCompare(b.get_name()));
-            if (apps.length)
-                this._drawers.add_child(this._buildDrawer(_(name), icon, apps));
-        }
+        for (const {name, icon, apps} of appsByDrawer(this._appSystem))
+            this._drawers.add_child(this._buildDrawer(_(name), icon, apps));
     }
 
     _buildLauncher(app) {
@@ -330,32 +321,10 @@ class FrontPanel {
         box.add_child(new St.Icon({icon_name: icon, icon_size: 22, x_align: Clutter.ActorAlign.CENTER}));
 
         const button = this._button(name, box, 'cde-drawer', (_mouse, source) => {
-            source._menu ??= this._attachMenu(source, this._buildDrawerMenu(source, name, apps));
+            source._menu ??= this._attachMenu(source, appsMenu(source, 0.5, St.Side.BOTTOM, name, apps));
             source._menu.toggle();
         });
         return button;
-    }
-
-    _buildDrawerMenu(button, name, apps) {
-        const menu = new PopupMenu.PopupMenu(button, 0.5, St.Side.BOTTOM);
-        menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(name));
-        const section = new PopupMenu.PopupMenuSection();
-        for (const app of apps) {
-            const item = new PopupMenu.PopupBaseMenuItem();
-            item.add_child(app.create_icon_texture(24));
-            item.add_child(new St.Label({text: app.get_name(), y_align: Clutter.ActorAlign.CENTER}));
-            item.connect('activate', () => {
-                menu.close();
-                app.activate();
-            });
-            section.addMenuItem(item);
-        }
-        menu.box.add_child(new St.ScrollView({
-            style_class: 'cde-drawer-scroll',
-            hscrollbar_policy: St.PolicyType.NEVER,
-            child: section.actor,
-        }));
-        return menu;
     }
 
     _syncFocus() {
@@ -374,7 +343,7 @@ export default class GnomeCdePanel extends Extension {
     }
 
     disable() {
-        this._panel.destroy();
+        this._panel?.destroy();
         this._panel = null;
     }
 }

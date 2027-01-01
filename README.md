@@ -49,6 +49,18 @@ maximize on the right, as in CDE. To keep all three buttons on the right, turn
 off "Close Button on the Left" in the style manager or use
 `install --no-close-left`. The choice is kept when you change palettes.
 
+### Workspace menu (optional)
+
+Right-click the background, as in CDE, to get your applications by category, the
+run dialog, the style manager, settings and session actions. Enable it in the
+style manager or with `install --menu`.
+
+The desktop icons extension normally receives those clicks, so it is turned off
+while the menu is enabled: **icons no longer show on the desktop**, though the
+files stay in your Desktop folder. Disabling the menu brings them back.
+
+![Workspace menu](docs/menu.png)
+
 ### Mouse
 
 Pointers take the palette's colours, hourglass included. As in CDE, windows can be
@@ -80,6 +92,7 @@ light/dark changes live: run `install` again.
 | `templates/*.css` | Shell, GTK 4 and GTK 3 styles |
 | `gnome_cde/wallpaper.py` | SVG wallpapers |
 | `gnome_cde/icons.py` | SVG icons |
+| `menu/` | workspace menu extension |
 | `gnome_cde/cursors.py` | mouse pointers, drawn and rasterised |
 | `extension/` | extension that loads the Shell style |
 | `panel/` | front panel extension |

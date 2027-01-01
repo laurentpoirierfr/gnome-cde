@@ -17,7 +17,7 @@ def _build(args):
 
 def _install(args):
     live = installer.apply(args.palette, args.panel, close_left=args.close_left,
-                           hover_focus=args.hover_focus, auto_raise=args.auto_raise)
+                           hover_focus=args.hover_focus, auto_raise=args.auto_raise, menu=args.menu)
     print(_("Palette applied. Restart running applications.") if live else
           _("Palette installed. Log out and back in."))
 
@@ -49,6 +49,8 @@ def main():
         if name == "install":
             command.add_argument("--panel", action="store_true",
                                  help=_("add the front panel in place of Ubuntu Dock"))
+            command.add_argument("--menu", action=argparse.BooleanOptionalAction,
+                                 help=_("open the CDE menu by right-clicking the background, in place of desktop icons"))
             command.add_argument("--close-left", action=argparse.BooleanOptionalAction,
                                  help=_("close button on the left; keeps the last choice by default"))
             command.add_argument("--hover-focus", action=argparse.BooleanOptionalAction,
