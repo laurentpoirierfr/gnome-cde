@@ -1,76 +1,89 @@
 # GNOME CDE
 
-Un thème GNOME moderne inspiré de CDE/Motif : barres de titre colorées qui
-désignent la fenêtre active, relief réduit à un filet, fonds d'écran tramés, et
-les palettes CDE d'origine, en clair comme en sombre.
+**English** · [Français](README.fr.md)
 
-![Crimson, sombre](docs/crimson-sombre.png)
-![Panneau frontal](docs/panneau.png)
-![Gestionnaire de style](docs/style.png)
-![Broica, clair](docs/broica-clair.png)
+A modern GNOME theme inspired by CDE/Motif: coloured title bars that show which
+window is active, bevels reduced to a hairline, dithered wallpapers, and the
+original CDE palettes, in both light and dark.
 
-Testé sous GNOME 50 (Ubuntu 26.04, Wayland). Couvre GNOME Shell, Ubuntu Dock,
-GTK 4/libadwaita, GTK 3, et les icônes de dossiers, de disques et de boutons de fenêtre (les autres
-restent celles de Yaru). Python 3 suffit, sans dépendance.
+![Crimson, dark](docs/crimson-sombre.png)
+![Front panel](docs/panneau.png)
+![Style manager](docs/style.png)
+![Broica, light](docs/broica-clair.png)
 
-## Utilisation
+It covers GNOME Shell, Ubuntu Dock, GTK 4/libadwaita, GTK 3, and the folder,
+drive and window button icons (all other icons come from Yaru).
+
+**Early days:** built for GNOME 50 (Ubuntu 26.04, Wayland) and so far tested in
+an isolated Shell. Earlier versions are untested. The style manager, front panel
+and command line messages are currently in French only.
+
+The command line only needs Python 3. The style manager also needs PyGObject,
+GTK 4 and libadwaita (`python3-gi`, `gir1.2-gtk-4.0` and `gir1.2-adw-1` on
+Ubuntu).
+
+## Usage
 
 ```bash
-./gnome-cde style              # gestionnaire de style, ensuite aussi dans le menu
-./gnome-cde list               # palettes fournies
-./gnome-cde install Crimson    # ou le chemin d'un fichier .dp
-./gnome-cde install Crimson --panel   # avec le panneau frontal
-./gnome-cde uninstall          # restaure les réglages d'avant l'installation
+git clone https://github.com/laurentpoirierfr/gnome-cde.git
+cd gnome-cde
+
+./gnome-cde style              # style manager, also in the app menu once installed
+./gnome-cde list               # bundled palettes
+./gnome-cde install Crimson    # or the path to a .dp file
+./gnome-cde install Crimson --panel   # with the front panel
+./gnome-cde uninstall          # restore the settings you had before installing
 ```
 
-La première installation demande de fermer puis rouvrir la session. Ensuite, le
-Shell change de palette à chaud ; seules les applications ouvertes sont à
-relancer. Un `~/.config/gtk-4.0/gtk.css`
-existant est mis de côté puis remis en place à la désinstallation.
+Log out and back in after the first install. From then on the Shell switches
+palettes live, and only running applications need a restart. An existing
+`~/.config/gtk-4.0/gtk.css` is set aside, then put back when you uninstall.
 
-### Fenêtres
+### Windows
 
-Cadre coloré avec encoches aux coins, bouton fermer à gauche, réduire et agrandir
-à droite, comme sous CDE. L'interrupteur « Bouton fermer à gauche » du
-gestionnaire de style, ou `install --no-close-left`, remet les trois boutons à
-droite ; ce choix est conservé d'une palette à l'autre.
+Coloured frame with notched corners, close button on the left, minimize and
+maximize on the right, as in CDE. To keep all three buttons on the right, turn
+off "Bouton fermer à gauche" in the style manager or use
+`install --no-close-left`. The choice is kept when you change palettes.
 
-### Panneau frontal (optionnel)
+### Front panel (optional)
 
-Il prend la place d'Ubuntu Dock, que `uninstall` ou un `install` sans `--panel`
-rétablit. De gauche à droite : horloge (ouvre le calendrier), six premiers
-favoris et applications ouvertes, verrouillage, espaces de travail,
-déconnexion, puis un tiroir par catégorie d'applications. Clic droit sur un
-lanceur : menu de l'application ; clic du milieu : nouvelle fenêtre. Dans la vue
-d'ensemble, il laisse la place au dock de GNOME.
+It replaces Ubuntu Dock, which comes back with `uninstall` or with an `install`
+without `--panel`. From left to right: clock (opens the calendar), your first six
+favourites and running applications, lock, workspaces, log out, then one drawer
+per application category. Right-click a launcher for the application menu,
+middle-click for a new window. In the overview, it makes way for GNOME's own
+dock.
 
-Limites : les applications Snap et Flatpak ne lisent pas toutes ces fichiers, et
-GTK 3 ne suit pas le passage clair/sombre à chaud (relancer `install`).
+### Limitations
 
-## Développement
+Some Snap and Flatpak applications do not read these files. GTK 3 does not follow
+light/dark changes live: run `install` again.
 
-| Fichier | Rôle |
+## Development
+
+| File | Role |
 | --- | --- |
-| `palettes/*.dp` | huit couleurs par palette, format CDE |
-| `gnome_cde/palette.py` | dérive toutes les couleurs (OKLCH, contraste 4,5:1) |
-| `gnome_cde/installer.py` | pose et retrait du thème |
-| `gnome_cde/style.py` | fenêtre du gestionnaire de style |
-| `templates/*.css` | styles du Shell, de GTK 4 et de GTK 3 |
-| `gnome_cde/wallpaper.py` | fonds d'écran SVG |
-| `gnome_cde/icons.py` | icônes SVG |
-| `extension/` | extension qui charge le style du Shell |
-| `panel/` | extension du panneau frontal |
+| `palettes/*.dp` | eight colours per palette, CDE format |
+| `gnome_cde/palette.py` | derives every colour (OKLCH, 4.5:1 contrast) |
+| `gnome_cde/installer.py` | installs and removes the theme |
+| `gnome_cde/style.py` | style manager window |
+| `templates/*.css` | Shell, GTK 4 and GTK 3 styles |
+| `gnome_cde/wallpaper.py` | SVG wallpapers |
+| `gnome_cde/icons.py` | SVG icons |
+| `extension/` | extension that loads the Shell style |
+| `panel/` | front panel extension |
 
 ```bash
-python3 -m unittest discover -s tests    # contraste de chaque palette, génération
-tests/cycle.sh                           # installation puis désinstallation, HOME jetable
-tools/preview.sh Crimson dark            # captures dans shots/, Shell isolé sans écran
-CDE_PANEL=1 tools/preview.sh             # idem avec le panneau frontal
-CDE_SCENE=style tools/preview.sh         # changement de palette à chaud
+python3 -m unittest discover -s tests    # contrast of every palette, generation
+tests/cycle.sh                           # install then uninstall, throwaway HOME
+tools/preview.sh Crimson dark            # screenshots in shots/, isolated headless Shell
+CDE_PANEL=1 tools/preview.sh             # same, with the front panel
+CDE_SCENE=style tools/preview.sh         # live palette switch
 ```
 
-## Origine et licence
+## Origin and licence
 
-GPL-3.0-or-later. Inspiré de [netrunner01/cde](https://github.com/netrunner01/cde)
-(Arthur Clark, d'après Jos van Riswick), d'où viennent les fichiers de
-`palettes/`. Le reste du code est nouveau.
+GPL-3.0-or-later. Inspired by [netrunner01/cde](https://github.com/netrunner01/cde)
+(Arthur Clark, after Jos van Riswick), which the files in `palettes/` come from.
+The rest of the code is new.
