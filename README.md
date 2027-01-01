@@ -28,6 +28,15 @@ Shell change de palette à chaud ; seules les applications ouvertes sont à
 relancer. Un `~/.config/gtk-4.0/gtk.css`
 existant est mis de côté puis remis en place à la désinstallation.
 
+### Fenêtres
+
+Cadre coloré avec encoches aux coins, bouton fermer à gauche, réduire et agrandir
+à droite, comme sous CDE. Pour garder les trois boutons à droite :
+
+```bash
+gsettings set org.gnome.desktop.wm.preferences button-layout ':minimize,maximize,close'
+```
+
 ### Panneau frontal (optionnel)
 
 Il prend la place d'Ubuntu Dock, que `uninstall` ou un `install` sans `--panel`

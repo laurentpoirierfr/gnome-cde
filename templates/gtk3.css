@@ -18,13 +18,22 @@ headerbar, .titlebar {
   background: {{title}};
   color: {{title_fg}};
   border: none;
-  border-radius: 8px 8px 0 0;
+  border-radius: 0;
   box-shadow: inset 0 1px {{light}}, inset 0 -1px {{shade}};
   text-shadow: none;
 }
 headerbar:backdrop, .titlebar:backdrop { background: {{title_backdrop}}; color: {{title_backdrop_fg}}; }
 .maximized headerbar, .tiled headerbar, .maximized .titlebar { border-radius: 0; }
-decoration { border-radius: 8px 8px 0 0; }
+/* Cadre CDE, en ombres pleines : GTK 3 peint la dernière par-dessus les autres. */
+decoration {
+  border-radius: 0;
+  box-shadow: 0 4px 14px 7px rgba(0,0,0,0.35), 0 0 0 6px {{frame_edge}}, 0 0 0 5px {{title}};
+  margin: 12px;
+}
+decoration:backdrop {
+  box-shadow: 0 4px 14px 7px rgba(0,0,0,0.25), 0 0 0 6px {{frame_edge}}, 0 0 0 5px {{title_backdrop}};
+}
+.maximized decoration, .fullscreen decoration, .tiled decoration { box-shadow: none; }
 
 button, button:backdrop {
   background: {{raised}};
@@ -50,7 +59,8 @@ headerbar button, headerbar button:backdrop, .titlebar button, .titlebar button:
 headerbar button:hover, .titlebar button:hover { background: alpha(currentColor, 0.18); }
 headerbar button.suggested-action { background: {{accent}}; color: {{accent_fg}}; }
 headerbar button.titlebutton, .titlebar button.titlebutton {
-  min-width: 22px; min-height: 22px; padding: 0; margin: 0 2px; border-radius: 4px;
+  min-width: 22px; min-height: 22px; padding: 0; margin: 0 2px; border-radius: 2px;
+  box-shadow: inset 0 1px {{light}}, inset 0 -1px {{shade}};
 }
 
 entry, spinbutton, entry:backdrop, spinbutton:backdrop {

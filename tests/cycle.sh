@@ -4,7 +4,8 @@
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 home=$(mktemp -d)
-trap 'rm -rf "$home"' EXIT
+. "$root/tools/cleanup.sh"
+trap cleanup EXIT
 mkdir -p "$home/.config/gtk-4.0"
 mkdir -m 700 "$home/run"
 echo '/* perso */' > "$home/.config/gtk-4.0/gtk.css"
@@ -13,6 +14,7 @@ env -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_CACHE_HOME HOME="$home" XDG_RUNTI
     state() {
         gsettings list-recursively org.gnome.desktop.interface
         gsettings list-recursively org.gnome.desktop.background
+        gsettings list-recursively org.gnome.desktop.wm.preferences
         gsettings get org.gnome.shell enabled-extensions
         gsettings get org.gnome.shell disabled-extensions
         cat "$HOME/.config/gtk-4.0/gtk.css"

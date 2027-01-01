@@ -78,6 +78,8 @@ def derive(colors, dark):
         t[f"{name}_fg"] = text_on(color)
         t[name] = _hold_text(color, t[f"{name}_fg"])
 
+    t["frame_edge"] = t["title"].with_(l=t["title"].l * 0.5)
+
     # Icônes : mêmes teintes dans les deux modes, lisibles sur clair et sombre.
     t["icon_light"] = active.with_(l=0.82, max_c=0.100)
     t["icon"] = active.with_(l=0.72, max_c=0.120)

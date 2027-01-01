@@ -30,12 +30,13 @@
   --thumbnail-fg-color: {{fg}};
   --active-toggle-bg-color: {{raised_hover}};
   --active-toggle-fg-color: {{fg}};
-  --window-radius: 8px;
+  --window-radius: 4px;
   --cde-title-backdrop-fg: {{title_backdrop_fg}};
   --cde-raised: {{raised}};
   --cde-raised-hover: {{raised_hover}};
   --cde-light: {{light}};
   --cde-shade: {{shade}};
+  --cde-notch: rgba(0, 0, 0, 0.45);
   --cde-edge: {{border}};
   --cde-bevel: inset 0 1px {{light}}, inset 0 -1px {{shade}};
   --cde-sunken: inset 0 1px {{shade}}, inset 0 -1px {{light}};

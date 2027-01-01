@@ -12,6 +12,7 @@ from .build import PANEL_UUID, ROOT, THEME, UUID, build, find_palette
 
 IFACE = "org.gnome.desktop.interface"
 BACKGROUND = "org.gnome.desktop.background"
+WINDOWS = "org.gnome.desktop.wm.preferences"
 SHELL = "org.gnome.shell"
 DOCK_UUID = "ubuntu-dock@ubuntu.com"
 APP_ID = "org.gnomecde.Style"
@@ -151,6 +152,8 @@ def apply(palette, panel=False, dark=None):
     wanted |= {
         (IFACE, "gtk-theme"): THEME + ("-dark" if (is_dark() if dark is None else dark) else ""),
         (IFACE, "icon-theme"): THEME,
+        # Disposition CDE : un bouton à gauche, réduire et agrandir à droite.
+        (WINDOWS, "button-layout"): "close:minimize,maximize",
         (BACKGROUND, "picture-uri"): (paths["backgrounds"] / "light.svg").as_uri(),
         (BACKGROUND, "picture-uri-dark"): (paths["backgrounds"] / "dark.svg").as_uri(),
         (BACKGROUND, "picture-options"): "zoom",

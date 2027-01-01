@@ -1,4 +1,32 @@
 
+/* Cadre de fenêtre CDE : bord épais de la couleur du titre, avec une encoche à
+   chaque bout des côtés. Le fond normal, posé sur la seule zone de contenu,
+   cache le reste des traits. */
+window.csd:not(.maximized):not(.fullscreen):not(.tiled):not(.tiled-top):not(.tiled-bottom):not(.tiled-left):not(.tiled-right) {
+  --cde-frame: var(--headerbar-bg-color);
+  padding: 5px;
+  background-color: transparent;
+  background-image:
+    image(var(--window-bg-color)),
+    linear-gradient(to right,
+      transparent 32px, var(--cde-notch) 32px, var(--cde-notch) 33px,
+      var(--cde-light) 33px, var(--cde-light) 34px, transparent 34px,
+      transparent calc(100% - 34px), var(--cde-notch) calc(100% - 34px), var(--cde-notch) calc(100% - 33px),
+      var(--cde-light) calc(100% - 33px), var(--cde-light) calc(100% - 32px), transparent calc(100% - 32px)),
+    linear-gradient(to bottom,
+      transparent 32px, var(--cde-notch) 32px, var(--cde-notch) 33px,
+      var(--cde-light) 33px, var(--cde-light) 34px, transparent 34px,
+      transparent calc(100% - 34px), var(--cde-notch) calc(100% - 34px), var(--cde-notch) calc(100% - 33px),
+      var(--cde-light) calc(100% - 33px), var(--cde-light) calc(100% - 32px), transparent calc(100% - 32px)),
+    image(var(--cde-frame));
+  background-clip: content-box, border-box, border-box, border-box;
+  box-shadow:
+    inset 1px 1px var(--cde-light), inset -1px -1px var(--cde-shade),
+    0 0 0 1px var(--cde-notch), 0 4px 14px 2px rgba(0, 0, 0, 0.35);
+  outline: none;
+}
+window.csd:backdrop:not(.maximized):not(.fullscreen):not(.tiled):not(.tiled-top):not(.tiled-bottom):not(.tiled-left):not(.tiled-right) { --cde-frame: var(--headerbar-backdrop-color); }
+
 /* Barre de titre : la couleur dit quelle fenêtre est active, comme sous CDE. */
 headerbar,
 toolbarview > .top-bar.raised,
@@ -16,7 +44,7 @@ toolbarview > .top-bar headerbar:backdrop {
 toolbarview > .top-bar.raised:not(:backdrop) { color: var(--headerbar-fg-color); }
 headerbar:backdrop > windowhandle { filter: none; }
 
-/* Boutons de fenêtre : carrés et en relief. */
+/* Boutons de fenêtre : carrés, en relief, à angles vifs. */
 windowcontrols { border-spacing: 4px; }
 windowcontrols > button { min-width: 24px; min-height: 24px; padding: 0; margin: 0; }
 windowcontrols > button > image,
@@ -24,7 +52,7 @@ windowcontrols > button.close > image {
   min-width: 24px;
   min-height: 24px;
   padding: 0;
-  border-radius: 4px;
+  border-radius: 2px;
   background-color: color-mix(in srgb, currentColor 10%, transparent);
   box-shadow: var(--cde-bevel);
 }

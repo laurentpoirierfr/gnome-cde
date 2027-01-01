@@ -10,17 +10,7 @@ mkdir -p "${3:-$root/shots}"
 shots=$(cd "${3:-$root/shots}" && pwd)
 
 home=$(mktemp -d)
-cleanup() {
-    # Le portail de documents monte un système FUSE dans le HOME jetable.
-    for mount in "$home/run/doc" "$home/run/gvfs"; do
-        fusermount3 -uz "$mount" 2>/dev/null || true
-    done
-    for _ in 1 2 3 4 5; do
-        rm -rf --one-file-system "$home" 2>/dev/null && return
-        sleep 0.3
-    done
-    echo "dossier temporaire à retirer : $home" >&2
-}
+. "$root/tools/cleanup.sh"
 trap cleanup EXIT
 mkdir -p "$home/.local/share/gnome-shell/extensions" "$home/Desktop"/{Dossier,Projets}
 mkdir -m 700 "$home/run"
