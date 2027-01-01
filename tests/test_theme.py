@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from gnome_cde import i18n
+from gnome_cde import cursors, i18n
 from gnome_cde.build import ROOT, build, palettes
 from gnome_cde.color import Color, contrast
 from gnome_cde.palette import derive, load
@@ -43,10 +43,25 @@ class ThemeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = build(palettes()["Broica"], Path(tmp) / "out")
             for path in out.rglob("*"):
-                if path.is_file() and path.suffix != ".mo":
+                if path.is_file() and path.suffix != ".mo" and path.parent.name != "cursors":
                     if path.suffix == ".svg":
                         ElementTree.parse(path)
                     self.assertIsNone(re.search(r"\{\{|\}\}", path.read_text()), path)
+
+    def test_cursors(self):
+        shapes = cursors._shapes(derive(load(palettes()["Broica"]), False))
+        self.assertLessEqual(set(cursors.ALIASES), set(shapes))
+        for name, (frames, (x, y)) in shapes.items():
+            with self.subTest(cursor=name):
+                pixels = cursors.rasterize(frames[0], 32)
+                self.assertEqual(len(pixels), 32 * 32 * 4)
+                # Le point actif doit toucher le dessin, à un pixel près.
+                near = [pixels[(row * 32 + col) * 4 + 3] for row in range(int(y) - 1, int(y) + 2)
+                        for col in range(int(x) - 1, int(x) + 2)]
+                self.assertGreater(max(near), 0)
+                # Rien ne doit être rogné par le bord de l'image.
+                edge = [pixels[(a * 32 + b) * 4 + 3] for i in range(32) for a, b in ((0, i), (31, i), (i, 0), (i, 31))]
+                self.assertLess(max(edge), 200)
 
     def test_translations_are_complete(self):
         used = {"Style Manager", "Palette, light or dark mode, and front panel"}  # .desktop

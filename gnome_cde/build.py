@@ -4,7 +4,7 @@ import re
 import shutil
 from pathlib import Path
 
-from . import i18n, icons, palette, wallpaper
+from . import cursors, i18n, icons, palette, wallpaper
 from .i18n import _
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -96,6 +96,12 @@ def build(palette_path, out):
         target = out / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text)
+    pointers = out / "icons" / THEME / "cursors"
+    pointers.mkdir()
+    for name, data in cursors.render(light).items():
+        (pointers / name).write_bytes(data)
+        for alias in cursors.ALIASES.get(name, "").split():
+            (pointers / alias).symlink_to(name)
     for name in ("extension", "panel"):
         shutil.copytree(ROOT / name, out / name, dirs_exist_ok=True)
     for language, entries in i18n.catalogs().items():

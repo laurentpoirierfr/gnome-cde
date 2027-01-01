@@ -21,5 +21,6 @@ def scenario(window):
     GLib.timeout_add(6000, lambda: window._apply.emit("clicked"))
 
 
-style.StyleWindow.present = scenario
-style.main()
+if __name__ == "__main__":  # relu par les processus de calcul des pointeurs
+    style.StyleWindow.present = scenario
+    style.main()

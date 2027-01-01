@@ -8,7 +8,7 @@ import gi
 gi.require_version("Adw", "1")
 gi.require_version("Gtk", "4.0")
 gi.require_version("GdkPixbuf", "2.0")
-from gi.repository import Adw, Gdk, GdkPixbuf, Gio, GLib, Gtk  # noqa: E402
+from gi.repository import Adw, Gdk, GdkPixbuf, Gio, GLib, GObject, Gtk  # noqa: E402
 
 from . import installer, palette  # noqa: E402
 from .i18n import _  # noqa: E402
@@ -77,6 +77,11 @@ class StyleWindow(Adw.ApplicationWindow):
                                     subtitle=_("Launchers, workspaces and drawers, in place of Ubuntu Dock"))
         self._close_left = Adw.SwitchRow(title=_("Close Button on the Left"), active=installed["close_left"],
                                          subtitle=_("CDE layout; otherwise all three buttons are on the right"))
+        self._hover = Adw.SwitchRow(title=_("Activate Windows on Hover"), active=installed["hover_focus"],
+                                    subtitle=_("The window under the pointer gets the keyboard, without a click"))
+        self._raise = Adw.SwitchRow(title=_("Raise on Hover"), active=installed["auto_raise"],
+                                    subtitle=_("After a short delay, the active window comes to the front"))
+        self._hover.bind_property("active", self._raise, "sensitive", GObject.BindingFlags.SYNC_CREATE)
         self._apply = Gtk.Button(label=_("Apply"), css_classes=["suggested-action"])
         self._build_layout()
 
@@ -106,6 +111,11 @@ class StyleWindow(Adw.ApplicationWindow):
         desktop.add(self._panel)
         desktop.add(self._close_left)
         page.add(desktop)
+
+        mouse = Adw.PreferencesGroup(title=_("Mouse"))
+        mouse.add(self._hover)
+        mouse.add(self._raise)
+        page.add(mouse)
         page.add(colors)
 
         menu = Gio.Menu()
@@ -126,7 +136,7 @@ class StyleWindow(Adw.ApplicationWindow):
     def _add_palette(self, key, label, path):
         colors = palette.load(path)
         picture = Gtk.Picture(content_fit=Gtk.ContentFit.CONTAIN, can_shrink=True,
-                              width_request=120, overflow=Gtk.Overflow.HIDDEN,
+                              width_request=150, height_request=96, overflow=Gtk.Overflow.HIDDEN,
                               css_classes=["card"])
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6,
                       margin_top=6, margin_bottom=6, margin_start=6, margin_end=6)
@@ -174,7 +184,8 @@ class StyleWindow(Adw.ApplicationWindow):
         threading.Thread(target=thread, daemon=True).start()
 
     def _do_apply(self):
-        choice = (self._selected, self._panel.get_active(), self.dark, self._close_left.get_active())
+        choice = (self._selected, self._panel.get_active(), self.dark, self._close_left.get_active(),
+                  self._hover.get_active(), self._raise.get_active())
 
         def task():
             if installer.apply(*choice):

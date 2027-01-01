@@ -16,7 +16,8 @@ def _build(args):
 
 
 def _install(args):
-    live = installer.apply(args.palette, args.panel, close_left=args.close_left)
+    live = installer.apply(args.palette, args.panel, close_left=args.close_left,
+                           hover_focus=args.hover_focus, auto_raise=args.auto_raise)
     print(_("Palette applied. Restart running applications.") if live else
           _("Palette installed. Log out and back in."))
 
@@ -50,6 +51,10 @@ def main():
                                  help=_("add the front panel in place of Ubuntu Dock"))
             command.add_argument("--close-left", action=argparse.BooleanOptionalAction,
                                  help=_("close button on the left; keeps the last choice by default"))
+            command.add_argument("--hover-focus", action=argparse.BooleanOptionalAction,
+                                 help=_("activate the window under the pointer"))
+            command.add_argument("--auto-raise", action=argparse.BooleanOptionalAction,
+                                 help=_("raise the window activated by the pointer"))
     args = parser.parse_args()
     try:
         return args.run(args)

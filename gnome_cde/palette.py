@@ -91,6 +91,15 @@ def derive(colors, dark):
     t["icon_metal"] = front.with_(l=0.72, max_c=0.035)
     t["icon_metal_ink"] = front.with_(l=0.45, max_c=0.035)
 
+    t["icon_alt"] = backdrop.with_(l=0.66, max_c=0.095)
+    t["icon_alt_light"] = backdrop.with_(l=0.78, max_c=0.085)
+    t["icon_screen"] = backdrop.with_(l=0.30, max_c=0.045)
+    t["icon_paper"] = front.with_(l=0.975, max_c=0.006)
+    t["icon_paper_dark"] = front.with_(l=0.89, max_c=0.014)
+    t["cursor_ink"] = active.with_(l=0.27, max_c=0.060)
+    t["cursor_paper"] = front.with_(l=0.985, max_c=0.004)
+    t["cursor_accent"] = active.with_(l=0.62, max_c=0.130)
+
     t["wall_a"] = backdrop.with_(l=0.30 if dark else 0.72, max_c=0.055)
     t["wall_b"] = front.with_(l=0.20 if dark else 0.84, max_c=0.045)
 

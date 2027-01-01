@@ -11,8 +11,12 @@ les palettes CDE d'origine, en clair comme en sombre.
 ![Gestionnaire de style](docs/style.png)
 ![Broica, clair](docs/broica-clair.png)
 
-Couvre GNOME Shell, Ubuntu Dock, GTK 4/libadwaita, GTK 3, et les icônes de
-dossiers, de disques et de boutons de fenêtre (les autres restent celles de Yaru).
+Couvre GNOME Shell, Ubuntu Dock, GTK 4/libadwaita, GTK 3, les pointeurs de souris
+et les icônes : dossiers, disques, boutons de fenêtre et applications GNOME
+courantes, redessinées d'après celles de CDE. Les autres restent celles de Yaru.
+
+![Icônes](docs/icones.png)
+![Pointeurs](docs/pointeurs.png)
 
 **Projet jeune** : développé pour GNOME 50 (Ubuntu 26.04, Wayland) et testé
 jusqu'ici dans un Shell isolé. Les versions antérieures ne sont pas testées.
@@ -45,6 +49,13 @@ Cadre coloré avec encoches aux coins, bouton fermer à gauche, réduire et agra
 gestionnaire de style, ou `install --no-close-left`, remet les trois boutons à
 droite ; ce choix est conservé d'une palette à l'autre.
 
+### Souris
+
+Les pointeurs prennent les couleurs de la palette, sablier compris. Comme sous
+CDE, le survol peut activer les fenêtres, et au besoin les faire passer devant :
+groupe « Souris » du gestionnaire de style, ou `install --hover-focus
+--auto-raise`. Les deux sont désactivés par défaut.
+
 ### Panneau frontal (optionnel)
 
 Il prend la place d'Ubuntu Dock, que `uninstall` ou un `install` sans `--panel`
@@ -70,6 +81,7 @@ GTK 3 ne suit pas le passage clair/sombre à chaud (relancer `install`).
 | `templates/*.css` | styles du Shell, de GTK 4 et de GTK 3 |
 | `gnome_cde/wallpaper.py` | fonds d'écran SVG |
 | `gnome_cde/icons.py` | icônes SVG |
+| `gnome_cde/cursors.py` | pointeurs de souris, dessinés et rastérisés |
 | `extension/` | extension qui charge le style du Shell |
 | `panel/` | extension du panneau frontal |
 | `po/*.po` | traductions (gettext) |

@@ -9,11 +9,11 @@ import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 const wait = ms => new Promise(resolve =>
     GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => (resolve(), GLib.SOURCE_REMOVE)));
 
-async function shoot(name) {
+async function shoot(name, cursor = false) {
     const file = Gio.File.new_for_path(`${GLib.getenv('CDE_SHOTS')}/${name}.png`);
     const stream = file.replace(null, false, Gio.FileCreateFlags.NONE, null);
     await new Promise((resolve, reject) => {
-        new Shell.Screenshot().screenshot(false, stream, (shot, result) => {
+        new Shell.Screenshot().screenshot(cursor, stream, (shot, result) => {
             try {
                 resolve(shot.screenshot_finish(result));
             } catch (e) {
@@ -110,6 +110,33 @@ async function shootPanel(front) {
     console.log(`shots: uiGroup ${before} -> ${Main.uiGroup.get_n_children()}`);
 }
 
+// Activation au survol, et pointeurs selon l'endroit visé.
+async function shootMouse() {
+    const seat = Clutter.get_default_backend().get_default_seat();
+    const pointer = seat.create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+    const go = async (x, y) => {
+        for (const step of [-3, -1, 0]) {
+            pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + step, y);
+            await wait(60);
+        }
+        await wait(900); // au-delà du délai de passage au premier plan
+    };
+    const report = where => {
+        const focus = global.display.focus_window;
+        const top = global.get_window_actors().map(a => a.meta_window)
+            .filter(w => w.get_wm_class()?.includes('emo') || w.title?.includes('GTK 3') || w.title?.includes('style')).at(-1);
+        console.log(`shots: pointeur sur ${where}, actif « ${focus?.title} », devant « ${top?.title} »`);
+    };
+    for (const [name, x, y] of [
+        ['gtk4', 1000, 560], ['gtk3-texte', 250, 225], ['gtk3', 300, 560], ['bureau', 1480, 300],
+        ['gtk4-bord', 1418, 500], ['gtk4-coin', 1418, 808],
+    ]) {
+        await go(x, y);
+        report(name);
+        await shoot(`souris-${name}`, true);
+    }
+}
+
 // Le gestionnaire change la palette d'un Shell en marche (voir demo_style.py).
 async function shootStyle() {
     Gio.Subprocess.new(['python3', `${GLib.getenv('CDE_TOOLS')}/demo_style.py`],
@@ -118,7 +145,14 @@ async function shootStyle() {
     await shoot('style-avant');
     await wait(2000);
     await shoot('style-apercu');
-    await wait(4500);
+    // Attendre la fin réelle de l'installation, et la mesurer.
+    const state = Gio.File.new_for_path(`${GLib.get_user_data_dir()}/gnome-cde/state.json`);
+    const start = GLib.get_monotonic_time();
+    const applied = () => new TextDecoder().decode(state.load_contents(null)[1]).includes('Delphinium');
+    for (let i = 0; i < 200 && !applied(); i++)
+        await wait(100);
+    console.log(`shots: palette appliquée ${applied()}, ${Math.round((GLib.get_monotonic_time() - start) / 1000)} ms`);
+    await wait(2000);
     await shoot('style-applique');
 }
 
@@ -128,6 +162,8 @@ async function run() {
     if (GLib.getenv('CDE_SCENE') === 'style')
         return shootStyle();
     await launchDemos();
+    if (GLib.getenv('CDE_SCENE') === 'souris')
+        return shootMouse();
     await shoot('bureau');
     await shootHover();
 

@@ -8,4 +8,5 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from gnome_cde.cli import main  # noqa: E402
 
-sys.exit(main())
+if __name__ == "__main__":  # relu par les processus de calcul des pointeurs
+    sys.exit(main())

@@ -11,8 +11,12 @@ original CDE palettes, in both light and dark.
 ![Style manager](docs/style.png)
 ![Broica, light](docs/broica-clair.png)
 
-It covers GNOME Shell, Ubuntu Dock, GTK 4/libadwaita, GTK 3, and the folder,
-drive and window button icons (all other icons come from Yaru).
+It covers GNOME Shell, Ubuntu Dock, GTK 4/libadwaita, GTK 3, mouse pointers and
+icons: folders, drives, window buttons and the common GNOME applications, redrawn
+from their CDE counterparts. All other icons come from Yaru.
+
+![Icons](docs/icones.png)
+![Pointers](docs/pointeurs.png)
 
 **Early days:** built for GNOME 50 (Ubuntu 26.04, Wayland) and so far tested in
 an isolated Shell. Earlier versions are untested.
@@ -45,6 +49,12 @@ maximize on the right, as in CDE. To keep all three buttons on the right, turn
 off "Close Button on the Left" in the style manager or use
 `install --no-close-left`. The choice is kept when you change palettes.
 
+### Mouse
+
+Pointers take the palette's colours, hourglass included. As in CDE, windows can be
+activated by moving the pointer over them, and optionally raised: see "Mouse" in
+the style manager, or `install --hover-focus --auto-raise`. Both are off by default.
+
 ### Front panel (optional)
 
 It replaces Ubuntu Dock, which comes back with `uninstall` or with an `install`
@@ -70,6 +80,7 @@ light/dark changes live: run `install` again.
 | `templates/*.css` | Shell, GTK 4 and GTK 3 styles |
 | `gnome_cde/wallpaper.py` | SVG wallpapers |
 | `gnome_cde/icons.py` | SVG icons |
+| `gnome_cde/cursors.py` | mouse pointers, drawn and rasterised |
 | `extension/` | extension that loads the Shell style |
 | `panel/` | front panel extension |
 | `po/*.po` | translations (gettext) |

@@ -168,3 +168,24 @@ msgstr "Système"
 
 msgid "Utilities"
 msgstr "Utilitaires"
+
+msgid "activate the window under the pointer"
+msgstr "active la fenêtre sous le pointeur"
+
+msgid "raise the window activated by the pointer"
+msgstr "fait passer devant la fenêtre activée par le pointeur"
+
+msgid "Activate Windows on Hover"
+msgstr "Activer les fenêtres au survol"
+
+msgid "The window under the pointer gets the keyboard, without a click"
+msgstr "La fenêtre sous le pointeur reçoit le clavier, sans clic"
+
+msgid "Raise on Hover"
+msgstr "Passer devant au survol"
+
+msgid "After a short delay, the active window comes to the front"
+msgstr "Après un court délai, la fenêtre active passe au premier plan"
+
+msgid "Mouse"
+msgstr "Souris"

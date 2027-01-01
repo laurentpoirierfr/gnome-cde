@@ -69,7 +69,7 @@ def _set_panel(state, enabled):
 
 def _replace_dir(source, target):
     shutil.rmtree(target, ignore_errors=True)
-    shutil.copytree(source, target)
+    shutil.copytree(source, target, symlinks=True)
 
 
 def _install_gtk4(source, target):
@@ -138,14 +138,18 @@ def current():
     """Choix installés ; palette None si le thème est absent."""
     state = _read_state(_paths())
     return {"palette": state.get("palette"), "panel": state.get("panel", False),
-            "close_left": state.get("close_left", True)}
+            "close_left": state.get("close_left", True),
+            "hover_focus": _run("gsettings", "get", WINDOWS, "focus-mode") != "'click'",
+            "auto_raise": _run("gsettings", "get", WINDOWS, "auto-raise") == "true"}
 
 
-def apply(palette, panel=False, dark=None, close_left=None):
+def apply(palette, panel=False, dark=None, close_left=None,
+          hover_focus=None, auto_raise=None):
     """Installe une palette. `dark` règle aussi le mode du bureau, sauf None.
 
-    `close_left` place le bouton fermer à gauche, comme CDE ; None garde le
-    choix précédent.
+    `close_left` place le bouton fermer à gauche, `hover_focus` active la
+    fenêtre sous le pointeur et `auto_raise` la fait passer devant. Pour ces
+    trois-là, None garde le choix en place.
 
     Renvoie vrai si le Shell a tout pris en compte sans reconnexion.
     """
@@ -169,12 +173,17 @@ def apply(palette, panel=False, dark=None, close_left=None):
     wanted |= {
         (IFACE, "gtk-theme"): THEME + ("-dark" if (is_dark() if dark is None else dark) else ""),
         (IFACE, "icon-theme"): THEME,
+        (IFACE, "cursor-theme"): THEME,
         (WINDOWS, "button-layout"):
             "close:minimize,maximize" if close_left else ":minimize,maximize,close",
         (BACKGROUND, "picture-uri"): (paths["backgrounds"] / "light.svg").as_uri(),
         (BACKGROUND, "picture-uri-dark"): (paths["backgrounds"] / "dark.svg").as_uri(),
         (BACKGROUND, "picture-options"): "zoom",
     }
+    if hover_focus is not None:
+        wanted[WINDOWS, "focus-mode"] = "sloppy" if hover_focus else "click"
+    if auto_raise is not None:
+        wanted[WINDOWS, "auto-raise"] = str(auto_raise).lower()
     state = _read_state(paths)
     # Ne noter que les réglages pas encore connus : les autres sont déjà les nôtres.
     known = {(s, k) for s, k, _ in state["settings"]}
@@ -186,6 +195,8 @@ def apply(palette, panel=False, dark=None, close_left=None):
     paths["state"].parent.mkdir(parents=True, exist_ok=True)
     paths["state"].write_text(json.dumps(state, indent=2) + "\n")
 
+    # À nom égal, le Shell garderait les pointeurs de l'ancienne palette.
+    _run("gsettings", "set", IFACE, "cursor-theme", "Adwaita")
     for (schema, key), value in wanted.items():
         _run("gsettings", "set", schema, key, value)
     _list_toggle("enabled-extensions", UUID, True)

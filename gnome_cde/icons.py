@@ -83,6 +83,8 @@ def _svg(body, c):
             + gradient("color", c["icon_light"], c["icon"])
             + gradient("back", c["icon_dark"], c["icon_deep"])
             + gradient("metal", c["icon_metal_light"], c["icon_metal"])
+            + gradient("alt", c["icon_alt_light"], c["icon_alt"])
+            + gradient("paper", c["icon_paper"], c["icon_paper_dark"])
             + f'</defs>{body}</svg>\n')
 
 
@@ -163,6 +165,139 @@ def _style(c):
         f'<rect x="44" y="9.500" width="7" height="6" rx="1.500" fill="{c["icon_ink"]}"/>' + chips, c)
 
 
+# --- Applications : les motifs de CDE, redessinés -------------------------
+
+def _rect(x, y, w, h, fill, r=2):
+    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}"/>'
+
+
+def _files(c):
+    """Le tiroir à dossiers suspendus du gestionnaire de fichiers."""
+    tabs = (_rect(11, 7, 36, 24, "url(#alt)", 4) + _rect(17, 12, 38, 24, "url(#paper)", 4)
+            + _rect(9, 17, 46, 20, "url(#color)", 4))
+    return _svg(tabs + _block(5, 24, 54, 33, "metal", 6) + _rect(20, 32, 24, 11, c["icon_metal_ink"], 3)
+                + _rect(22.5, 34.5, 19, 6, c["icon_paper"], 1.5) + _rect(24, 47, 16, 4, c["icon_metal_ink"], 2), c)
+
+
+def _calendar(c):
+    """La page du mois, ses anneaux et son jour marqué."""
+    days = "".join(
+        _rect(13 + 8.2 * col, 29 + 8 * row, 5.4, 5.4, c["icon_dark"] if (col, row) == (2, 1) else c["icon_metal"], 1.4)
+        for row in range(3) for col in range(5) if (col, row) != (4, 2))
+    return _svg(_block(7, 9, 50, 49, "paper", 7)
+                + '<path d="M7 23v-7a7 7 0 0 1 7-7h36a7 7 0 0 1 7 7v7z" fill="url(#color)"/>'
+                + _rect(17, 4, 5, 11, c["icon_metal_ink"], 2.5) + _rect(42, 4, 5, 11, c["icon_metal_ink"], 2.5)
+                + days + f'<path d="M57 46v5a7 7 0 0 1-7 7h-5z" fill="{c["icon_metal"]}"/>', c)
+
+
+def _terminal(c):
+    """Le moniteur cathodique et son clavier."""
+    return _svg(_rect(25, 42, 14, 6, c["icon_metal_ink"], 0) + _block(8, 5, 48, 39, "metal", 7)
+                + _rect(13, 10, 38, 27, c["icon_screen"], 4)
+                + _stroke('<path d="M18 17l5 5-5 5M27 28h9"/>', c["icon_light"])
+                + _block(4, 47, 56, 12, "metal", 4)
+                + _stroke('<path d="M10 51.500h33M10 55h25M49 51.500h5"/>', c["icon_metal_ink"], 2), c)
+
+
+def _settings(c):
+    """Le tableau de réglages : trois curseurs Motif."""
+    sliders = "".join(
+        _rect(14, y, 36, 4, c["icon_metal_ink"]) + _rect(14, y, x - 12, 4, c["icon_dark"])
+        + _block(x, y - 4.5, 10, 13, fill, 3)
+        for y, x, fill in ((19, 33, "color"), (32, 18, "alt"), (45, 38, "color")))
+    return _svg(_block(5, 6, 54, 52, "metal", 9) + sliders, c)
+
+
+def _calculator(c):
+    keys = "".join(
+        _rect(16 + 8.6 * col, 27 + 7.6 * row, 6.4, 5.4,
+              "url(#color)" if col == 3 else c["icon_paper"], 1.6)
+        for row in range(4) for col in range(4))
+    return _svg(_block(10, 4, 44, 56, "metal", 7) + _rect(15.5, 10, 33, 12, c["icon_screen"], 3)
+                + _stroke('<path d="M37 16h7"/>', c["icon_light"]) + keys, c)
+
+
+def _editor(c):
+    """La feuille et le crayon."""
+    return _svg(_block(9, 5, 38, 53, "paper", 6)
+                + _stroke('<path d="M17 16h22M17 24h22M17 32h13"/>', c["icon_metal"])
+                + '<g transform="rotate(-45 40 42)">'
+                + f'<path d="M14 42l9-5v10z" fill="{c["icon_paper_dark"]}"/><path d="M14 42l3.600-2v4z" fill="{c["icon_ink"]}"/>'
+                + _rect(23, 37, 29, 10, "url(#color)", 0) + _rect(52, 37, 4, 10, c["icon_metal_ink"], 0)
+                + '<path d="M56 37h3a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4h-3z" fill="url(#alt)"/></g>', c)
+
+
+def _help(c):
+    """Les livres de l'aide."""
+    return _svg(_block(5, 13, 13, 45, "alt", 3) + _block(46, 17, 13, 41, "metal", 3)
+                + _rect(8, 20, 7, 3, c["icon_paper"], 1.5) + _rect(49, 24, 7, 3, c["icon_paper"], 1.5)
+                + _block(16, 6, 32, 52, "color", 5)
+                + _stroke('<path d="M25.500 24a6.500 6.500 0 1 1 9.500 5.800c-2.200 1.300-3 2.600-3 5.200"/>', c["icon_ink"], 4.5)
+                + f'<circle cx="32" cy="43" r="2.800" fill="{c["icon_ink"]}"/>', c)
+
+
+def _printer(c):
+    return _svg(_rect(17, 5, 30, 24, "url(#paper)", 3)
+                + _stroke('<path d="M23 12h18M23 18h12"/>', c["icon_metal"], 2.5)
+                + _block(4, 23, 56, 26, "metal", 7) + _rect(12, 37, 40, 4, c["icon_metal_ink"])
+                + f'<path d="M15 40h34l3 15a3 3 0 0 1-3 3.500H15a3 3 0 0 1-3-3.500z" fill="url(#paper)"/>'
+                + _rect(47, 29, 6, 4, c["icon_dark"]), c)
+
+
+def _monitor(c):
+    """Le témoin d'activité et ses deux voyants."""
+    return _svg(_block(4, 9, 56, 46, "metal", 7) + _rect(9, 14, 46, 36, c["icon_screen"], 4)
+                + f'<circle cx="17" cy="24" r="3.500" fill="{c["icon_light"]}"/><circle cx="17" cy="40" r="3.500" fill="{c["icon_alt"]}"/>'
+                + _stroke('<path d="M26 27l5-6 5 6 5-8 8 6"/>', c["icon_light"], 2.8)
+                + _stroke('<path d="M26 42l5-4 5 4 5-5 8 3"/>', c["icon_alt"], 2.8), c)
+
+
+def _picture(c):
+    """Le tableau encadré."""
+    return _svg(_block(5, 8, 54, 48, "metal", 6) + _rect(11, 14, 42, 36, c["icon_paper"], 2)
+                + _rect(11, 14, 42, 36, "url(#alt)", 2) + f'<circle cx="42" cy="23" r="4.500" fill="{c["icon_paper"]}"/>'
+                + '<path d="M11 46l13-16 10 12 6-6 13 13a1 1 0 0 1-1 1H13a2 2 0 0 1-2-2z" fill="url(#back)"/>', c)
+
+
+def _document(c):
+    return _svg('<path d="M17 5h21l15 15v32a6 6 0 0 1-6 6H17a6 6 0 0 1-6-6V11a6 6 0 0 1 6-6z" fill="url(#paper)"/>'
+                f'<path d="M38 5l15 15H42a4 4 0 0 1-4-4z" fill="{c["icon_metal"]}"/>'
+                + _rect(18, 15, 14, 12, "url(#color)", 2)
+                + _stroke('<path d="M19.500 34h25M19.500 41h25M19.500 48h15"/>', c["icon_metal"]), c)
+
+
+def _clock(c):
+    return _svg('<circle cx="32" cy="32" r="27" fill="url(#metal)"/><circle cx="32" cy="32" r="21" fill="url(#paper)"/>'
+                + _stroke('<path d="M32 15v2M32 47v2M15 32h2M47 32h2"/>', c["icon_metal_ink"], 2.5)
+                + _stroke('<path d="M32 20v12"/>', c["icon_metal_ink"], 3.5)
+                + _stroke('<path d="M32 32l9 6"/>', c["icon_dark"], 3.5)
+                + f'<circle cx="32" cy="32" r="3" fill="{c["icon_metal_ink"]}"/>', c)
+
+
+def _mail(c):
+    return _svg(_block(4, 12, 56, 41, "paper", 7)
+                + f'<path d="M6 49l20-18M58 49L38 31" stroke="{c["icon_metal"]}" stroke-width="2.500" fill="none"/>'
+                + '<path d="M5 17a7 7 0 0 1 6-5h42a7 7 0 0 1 6 5L36 35a6.500 6.500 0 0 1-8 0z" fill="url(#color)"/>', c)
+
+
+# dessin -> noms demandés par les applications et noms génériques
+APPS = (
+    (_style, "org.gnomecde.Style"),
+    (_files, "org.gnome.Nautilus system-file-manager file-manager"),
+    (_calendar, "org.gnome.Calendar x-office-calendar office-calendar"),
+    (_terminal, "org.gnome.Ptyxis org.gnome.Terminal org.gnome.Console utilities-terminal"),
+    (_settings, "org.gnome.Settings gnome-control-center preferences-system preferences-desktop"),
+    (_calculator, "org.gnome.Calculator accessories-calculator"),
+    (_editor, "org.gnome.TextEditor org.gnome.gedit accessories-text-editor text-editor"),
+    (_help, "org.gnome.Yelp help-browser"),
+    (_monitor, "org.gnome.SystemMonitor utilities-system-monitor"),
+    (_picture, "org.gnome.Loupe org.gnome.eog image-viewer"),
+    (_document, "org.gnome.Papers org.gnome.Evince evince"),
+    (_clock, "org.gnome.clocks preferences-system-time"),
+    (_mail, "org.gnome.Evolution org.gnome.Geary internet-mail"),
+)
+
+
 def render(c):
     """Table chemin relatif -> contenu SVG."""
     places = {name: _folder(c, glyph) for name, glyph in FOLDERS.items()}
@@ -175,12 +310,13 @@ def render(c):
     devices = {
         "drive-harddisk": disk, "drive-harddisk-solidstate": disk,
         "drive-harddisk-usb": key, "drive-removable-media": key,
-        "drive-removable-media-usb": key,
+        "drive-removable-media-usb": key, "printer": _printer(c),
     }
     controls = {
         f"scalable/ui/{n}-symbolic.svg":
             f'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#2e3436">{shape}</svg>\n'
         for n, shape in _WINDOW.items()}
-    apps = {"scalable/apps/org.gnomecde.Style.svg": _style(c)}
+    apps = {f"scalable/apps/{name}.svg": svg
+            for draw, names in APPS for svg in (draw(c),) for name in names.split()}
     return (controls | apps | {f"scalable/places/{n}.svg": svg for n, svg in places.items()}
             | {f"scalable/devices/{n}.svg": svg for n, svg in devices.items()})

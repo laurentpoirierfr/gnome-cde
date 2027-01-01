@@ -19,7 +19,9 @@ for name in sys.argv[2:]:
         values = palette.derive(colors, dark)
         # Les symboles de fenêtre sont monochromes : recolorés par GTK, montrés tels quels.
         drawn = dict.fromkeys(icons.render(palette.derive(colors, False)).values())
-        rows.append((int(values["view"][1:] + "ff", 16), list(drawn)))
+        drawn = list(drawn)
+        for start in range(0, len(drawn), 13):
+            rows.append((int(values["view"][1:] + "ff", 16), drawn[start:start + 13]))
 
 sheet = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, True, 8,
                              CELL * max(len(r) for _, r in rows), CELL * len(rows))
