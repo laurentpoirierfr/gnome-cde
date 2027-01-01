@@ -74,6 +74,13 @@ ramène.
 
 ![Menu de l'espace de travail](docs/menu.png)
 
+### Police
+
+Ta police est conservée par défaut. Le gestionnaire de style peut passer à IBM Plex
+Sans, Inter ou Nimbus Sans si elles sont installées (sous Ubuntu : `fonts-ibm-plex`,
+`fonts-inter`, `fonts-urw-base35`), et `install --font "IBM Plex Sans"` accepte toute
+police installée. `--font system` ramène la tienne.
+
 ### Souris
 
 Les pointeurs prennent les couleurs de la palette, sablier compris. Comme sous

@@ -4,6 +4,8 @@
 
 - The front panel shows every pinned application, in order, as long as they fit on
   the screen. It used to stop at six.
+- New "Font" setting in the style manager, and `install --font`: IBM Plex Sans, Inter
+  or Nimbus Sans when installed. Your own font stays the default.
 
 ## 0.1.3
 

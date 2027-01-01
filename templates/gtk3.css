@@ -26,7 +26,9 @@ headerbar, .titlebar {
 }
 headerbar entry, .titlebar entry { min-height: 22px; margin-top: 5px; margin-bottom: 5px; }
 headerbar:backdrop, .titlebar:backdrop { background: {{title_backdrop}}; color: {{title_backdrop_fg}}; }
-headerbar .title, .titlebar .title { font-size: 0.87em; }
+/* Sans « headerbar » : GTK réserve la place du sous-titre avec des étiquettes hors du bandeau. */
+label.title { font-size: 0.87em; }
+label.subtitle { font-size: 0.75em; }
 .maximized headerbar, .tiled headerbar, .maximized .titlebar { border-radius: 0; }
 /* Cadre CDE, en ombres pleines : GTK 3 peint la dernière par-dessus les autres. */
 decoration {

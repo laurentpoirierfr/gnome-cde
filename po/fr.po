@@ -246,3 +246,21 @@ msgstr "Gouttes d'eau"
 
 msgid "My Picture"
 msgstr "Mon image"
+
+msgid "font not installed: {name}"
+msgstr "police non installée : {name}"
+
+msgid "installed interface font, or system to keep yours"
+msgstr "police d'interface installée, ou system pour garder la tienne"
+
+msgid "Font"
+msgstr "Police"
+
+msgid "Interface text; keeps your font size"
+msgstr "Texte de l'interface ; garde ta taille de police"
+
+msgid "System Font"
+msgstr "Police du système"
+
+msgid "For IBM Plex Sans, install the fonts-ibm-plex package"
+msgstr "Pour IBM Plex Sans, installe le paquet fonts-ibm-plex"

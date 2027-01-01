@@ -72,6 +72,13 @@ files stay in your Desktop folder. Disabling the menu brings them back.
 
 ![Workspace menu](docs/menu.png)
 
+### Font
+
+Your own font is kept by default. The style manager can switch to IBM Plex Sans,
+Inter or Nimbus Sans if they are installed (on Ubuntu: `fonts-ibm-plex`,
+`fonts-inter`, `fonts-urw-base35`), and `install --font "IBM Plex Sans"` accepts any
+installed font. `--font system` brings yours back.
+
 ### Mouse
 
 Pointers take the palette's colours, hourglass included. As in CDE, windows can be

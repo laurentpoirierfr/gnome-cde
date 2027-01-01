@@ -18,7 +18,7 @@ def _build(args):
 def _install(args):
     live = installer.apply(args.palette, args.panel, close_left=args.close_left,
                            hover_focus=args.hover_focus, auto_raise=args.auto_raise, menu=args.menu,
-                           raise_delay=args.raise_delay, backdrop=args.backdrop)
+                           raise_delay=args.raise_delay, backdrop=args.backdrop, font=args.font)
     print(_("Palette applied. Restart running applications.") if live else
           _("Palette installed. Log out and back in."))
 
@@ -55,6 +55,8 @@ def main():
                                  help=_("open the CDE menu by right-clicking the background, in place of desktop icons"))
             command.add_argument("--backdrop", choices=(*wallpaper.PATTERNS, installer.OWN),
                                  help=_("background pattern, or own to keep your picture"))
+            command.add_argument("--font", metavar="NAME",
+                                 help=_("installed interface font, or system to keep yours"))
             command.add_argument("--close-left", action=argparse.BooleanOptionalAction,
                                  help=_("close button on the left; keeps the last choice by default"))
             command.add_argument("--hover-focus", action=argparse.BooleanOptionalAction,

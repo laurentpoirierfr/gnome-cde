@@ -20,6 +20,8 @@ def scenario(window):
         window._mode.set_active_name("light")
         window._close_left.set_active(False)
         window._backdrops.select_child(window._backdrop_pictures["paver"][1])
+        if font := os.environ.get("CDE_CHOOSE_FONT"):
+            window._font.set_selected(window._fonts.index(font))
         window._delay.set_value(window._delay.get_value() + 100)
 
     GLib.timeout_add(4000, choose)

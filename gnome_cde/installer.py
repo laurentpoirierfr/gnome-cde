@@ -16,6 +16,8 @@ from .i18n import _
 IFACE = "org.gnome.desktop.interface"
 BACKGROUND = "org.gnome.desktop.background"
 OWN = "own"  # fond choisi par l'utilisateur, que le thème laisse en place
+SYSTEM = "system"  # police choisie par l'utilisateur, que le thème laisse en place
+FONTS = ("IBM Plex Sans", "Inter", "Nimbus Sans")  # celles que propose le gestionnaire
 WINDOWS = "org.gnome.desktop.wm.preferences"
 SHELL = "org.gnome.shell"
 MAX_DELAY = 10000  # borne du schéma GNOME, en millisecondes
@@ -173,6 +175,29 @@ def own_picture():
     return ast.literal_eval(value)
 
 
+def installed_fonts():
+    """Familles de polices présentes sur la machine."""
+    return {name for line in _run("fc-list", ":", "family").splitlines() for name in line.split(",")}
+
+
+def _font(state):
+    """Police posée par le thème, ou SYSTEM si l'utilisateur en a changé depuis."""
+    family = state.get("font", SYSTEM)
+    shown = ast.literal_eval(_run("gsettings", "get", IFACE, "font-name"))
+    return family if shown.startswith(f"{family} ") else SYSTEM
+
+
+def _noted_font(state):
+    return next((v for s, k, v in state["settings"] if (s, k) == (IFACE, "font-name")), None)
+
+
+def system_font():
+    """Police de l'utilisateur, taille comprise : celle affichée, ou notée avant le thème."""
+    state = _read_state(_paths())
+    noted = _noted_font(state) if _font(state) != SYSTEM else None
+    return ast.literal_eval(noted or _run("gsettings", "get", IFACE, "font-name"))
+
+
 def current():
     """Choix installés ; palette None si le thème est absent."""
     paths = _paths()
@@ -182,20 +207,23 @@ def current():
         backdrop = OWN
     return {"palette": state.get("palette"), "backdrop": backdrop, "panel": state.get("panel", False),
             "close_left": state.get("close_left", True), "menu": state.get("menu", False),
+            "font": _font(state),
             "hover_focus": _run("gsettings", "get", WINDOWS, "focus-mode") != "'click'",
             "auto_raise": _run("gsettings", "get", WINDOWS, "auto-raise") == "true",
             "raise_delay": int(_run("gsettings", "get", WINDOWS, "auto-raise-delay"))}
 
 
 def apply(palette, panel=False, dark=None, close_left=None,
-          hover_focus=None, auto_raise=None, menu=None, raise_delay=None, backdrop=None):
+          hover_focus=None, auto_raise=None, menu=None, raise_delay=None, backdrop=None,
+          font=None):
     """Installe une palette. `dark` règle aussi le mode du bureau, sauf None.
 
     `close_left` place le bouton fermer à gauche, `hover_focus` active la
     fenêtre sous le pointeur et `auto_raise` la fait passer devant après
     `raise_delay` millisecondes. `menu` installe le menu du fond à la place des
     icônes de bureau. `backdrop` est un motif de fond, ou OWN pour garder
-    l'image de l'utilisateur. Pour tous ceux-là, None garde le choix en place.
+    l'image de l'utilisateur. `font` est une famille de police installée, ou
+    SYSTEM pour garder celle de l'utilisateur. Pour tous ceux-là, None garde le choix en place.
 
     Renvoie vrai si le Shell a tout pris en compte sans reconnexion.
     """
@@ -203,8 +231,13 @@ def apply(palette, panel=False, dark=None, close_left=None,
         raise ValueError(_("the delay must be between 0 and {max} ms").format(max=MAX_DELAY))
     if backdrop is not None and backdrop not in (*wallpaper.PATTERNS, OWN):
         raise ValueError(_("unknown backdrop: {name}").format(name=backdrop))
+    if font not in (None, SYSTEM) and font not in installed_fonts():
+        raise ValueError(_("font not installed: {name}").format(name=font))
     paths = _paths()
     source = find_palette(palette)
+    old_font = current()["font"]
+    if font is None:
+        font = old_font
     ours = _shows_ours(paths)
     if backdrop is None:
         backdrop = current()["backdrop"]
@@ -250,6 +283,14 @@ def apply(palette, panel=False, dark=None, close_left=None,
         }
     elif ours:
         wanted |= {(s, k): v for s, k, v in state["settings"] if s == BACKGROUND}
+    noted = _noted_font(state)
+    if old_font == SYSTEM or font == SYSTEM:  # la note ne sert que tant que notre police est posée
+        state["settings"] = [s for s in state["settings"] if s[:2] != [IFACE, "font-name"]]
+    if font != SYSTEM:
+        size = ast.literal_eval(_run("gsettings", "get", IFACE, "font-name")).rpartition(" ")[2]
+        wanted[IFACE, "font-name"] = f"{font} {size if size.replace('.', '').isdigit() else 11}"
+    elif old_font != SYSTEM and noted:
+        _run("gsettings", "set", IFACE, "font-name", noted)
     # Ne noter que les réglages pas encore connus : les autres sont déjà les nôtres.
     known = {(s, k) for s, k, _ in state["settings"]}
     state["settings"] += [[s, k, _run("gsettings", "get", s, k)]
@@ -257,7 +298,7 @@ def apply(palette, panel=False, dark=None, close_left=None,
     _set_optional(state, PANEL_UUID, panel)
     _set_optional(state, MENU_UUID, menu)
     state |= {"palette": palette if source.parent == ROOT / "palettes" else str(source.resolve()),
-              "panel": panel, "close_left": close_left, "menu": menu, "backdrop": backdrop}
+              "panel": panel, "close_left": close_left, "menu": menu, "backdrop": backdrop, "font": font}
     paths["state"].parent.mkdir(parents=True, exist_ok=True)
     paths["state"].write_text(json.dumps(state, indent=2) + "\n")
 
@@ -277,7 +318,10 @@ def remove():
         state = _read_state(paths)
         for uuid in REPLACES:
             _set_optional(state, uuid, False)
+        kept_font = _font(state) == SYSTEM  # changée depuis : ne pas y toucher
         for schema, key, value in state["settings"]:
+            if kept_font and (schema, key) == (IFACE, "font-name"):
+                continue
             _run("gsettings", "set", schema, key, value)
     gtk4 = paths["gtk4"]
     if gtk4.is_file() and gtk4.read_text().startswith(MARK):

@@ -33,7 +33,7 @@ env -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_CACHE_HOME HOME="$home" XDG_RUNTI
     desktop-file-validate "$HOME/.local/share/applications/org.gnomecde.Style.desktop"
     # La copie installée se suffit, et sait changer le mode puis tout retirer.
     app="$HOME/.local/share/gnome-cde/app"
-    (cd "$app" && python3 -c "from gnome_cde import installer as i; i.apply(\"Alpine\", True, True); assert i.current() == dict(palette=\"Alpine\", backdrop=\"gradient\", panel=True, close_left=True, hover_focus=False, auto_raise=False, raise_delay=500, menu=False) and i.is_dark()")
+    (cd "$app" && python3 -c "from gnome_cde import installer as i; i.apply(\"Alpine\", True, True); assert i.current() == dict(palette=\"Alpine\", backdrop=\"gradient\", panel=True, close_left=True, hover_focus=False, auto_raise=False, raise_delay=500, menu=False, font=\"system\") and i.is_dark()")
     cp "$ROOT/palettes/Golden.dp" "$HOME/perso.dp"
     layout() { gsettings get org.gnome.desktop.wm.preferences button-layout; }
     [[ "$(layout)" == *close:* ]]
@@ -74,6 +74,24 @@ env -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_CACHE_HOME HOME="$home" XDG_RUNTI
     gsettings set org.gnome.desktop.background picture-uri "$original"
     gsettings set org.gnome.desktop.background picture-uri-dark "$(echo "$before" | sed -n "s/^org.gnome.desktop.background picture-uri-dark //p")"
     "$app/gnome-cde" install Crimson --backdrop weave
+    # Police : la taille tient, un choix fait ailleurs est respecté, et system la ramène.
+    font() { gsettings get org.gnome.desktop.interface font-name; }
+    setfont() { gsettings set org.gnome.desktop.interface font-name "$1"; }
+    first=$(font)
+    family=$(fc-list : family | grep -v , | sort | head -1)
+    ! "$app/gnome-cde" install Crimson --font "Police Absente" || exit 1
+    setfont "Perso 13"
+    "$app/gnome-cde" install Crimson --font "$family"
+    "$app/gnome-cde" install Crimson
+    [ "$(font)" = "'\''$family 13'\''" ]
+    "$app/gnome-cde" install Crimson --font system
+    [ "$(font)" = "'\''Perso 13'\''" ]
+    "$app/gnome-cde" install Crimson --font "$family"
+    setfont "Autre 12"
+    "$app/gnome-cde" install Crimson
+    [ "$(font)" = "'\''Autre 12'\''" ]
+    setfont "$first"
+    "$app/gnome-cde" install Crimson --font "$family"
     "$app/gnome-cde" uninstall
     diff <(echo "$before") <(state)
     [ -z "$(find "$HOME/.local/share" "$HOME/.config" -iname "*gnome*cde*")" ]

@@ -14,6 +14,7 @@ home=$(mktemp -d)
 trap cleanup EXIT
 mkdir -p "$home/.local/share/gnome-shell/extensions" "$home/Desktop"/{Dossier,Projets}
 mkdir -m 700 "$home/run"
+[ -z "${CDE_FONT_DIR:-}" ] || cp -r "$CDE_FONT_DIR" "$home/.local/share/fonts"
 cp -r "$root/tools/shots@gnome-cde" "$home/.local/share/gnome-shell/extensions/"
 
 # Tout est redirigé vers le HOME jetable : la session en cours n'est pas touchée.
@@ -27,6 +28,7 @@ env -u WAYLAND_DISPLAY -u DISPLAY -u XDG_CONFIG_HOME -u XDG_DATA_HOME \
         enabled=$(gsettings get org.gnome.shell enabled-extensions)
         gsettings set org.gnome.shell enabled-extensions "${enabled%]}, \"shots@gnome-cde\"]"
         [ -z "${CDE_FAVORITES:-}" ] || gsettings set org.gnome.shell favorite-apps "$CDE_FAVORITES"
+        [ -z "${CDE_FONT:-}" ] || gsettings set org.gnome.desktop.interface font-name "$CDE_FONT"
         gsettings set org.gnome.shell welcome-dialog-last-shown-version 999
         exec gnome-shell --headless --no-x11 --mode="${CDE_MODE:-ubuntu}" --virtual-monitor "${CDE_SIZE:-1600x900}"
     ' > "$shots/journal.log" 2>&1 || { tail -30 "$shots/journal.log"; exit 1; }

@@ -8,7 +8,8 @@ import gi
 gi.require_version("Adw", "1")
 gi.require_version("Gtk", "4.0")
 gi.require_version("GdkPixbuf", "2.0")
-from gi.repository import Adw, Gdk, GdkPixbuf, Gio, GLib, Gtk  # noqa: E402
+gi.require_version("Pango", "1.0")
+from gi.repository import Adw, Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango  # noqa: E402
 
 from . import installer, palette, wallpaper  # noqa: E402
 from .i18n import _  # noqa: E402
@@ -58,6 +59,9 @@ class StyleWindow(Adw.ApplicationWindow):
         self._provider = Gtk.CssProvider()
         Gtk.StyleContext.add_provider_for_display(self.get_display(), self._provider, PREVIEW_PRIORITY)
 
+        self._font_provider = Gtk.CssProvider()
+        Gtk.StyleContext.add_provider_for_display(self.get_display(), self._font_provider, PREVIEW_PRIORITY)
+
         installed = installer.current()
         self._selected = installed["palette"] or "Broica"
 
@@ -91,6 +95,16 @@ class StyleWindow(Adw.ApplicationWindow):
                                    subtitle=_("Right-click the background for applications; hides desktop icons"))
         self._close_left = Adw.SwitchRow(title=_("Close Button on the Left"), active=installed["close_left"],
                                          subtitle=_("CDE layout; otherwise all three buttons are on the right"))
+        present = installer.installed_fonts()
+        self._fonts = [installer.SYSTEM] + [f for f in installer.FONTS if f in present]
+        if installed["font"] not in self._fonts and installed["font"] in present:
+            self._fonts.append(installed["font"])  # posée en ligne de commande
+        self._font = Adw.ComboRow(title=_("Font"), subtitle=_("Interface text; keeps your font size"),
+                                  model=Gtk.StringList.new([_("System Font"), *self._fonts[1:]]))
+        if installer.FONTS[0] not in present:
+            self._font.set_subtitle(_("For IBM Plex Sans, install the fonts-ibm-plex package"))
+        if installed["font"] in self._fonts:
+            self._font.set_selected(self._fonts.index(installed["font"]))
         self._hover = Adw.SwitchRow(title=_("Activate Windows on Hover"), active=installed["hover_focus"],
                                     subtitle=_("The window under the pointer gets the keyboard, without a click"))
         self._raise = Adw.SwitchRow(title=_("Raise on Hover"), active=installed["auto_raise"],
@@ -109,6 +123,7 @@ class StyleWindow(Adw.ApplicationWindow):
         # Brancher après coup : rien ne doit réagir à l'état initial.
         self._flow.connect("selected-children-changed", self._on_selected)
         self._mode.connect("notify::active-name", lambda *_args: self._refresh())
+        self._font.connect("notify::selected", self._show_font)
         self._apply.connect("clicked", lambda _button: self._run(self._do_apply))
         self._select(self._selected)
         self._backdrops.select_child(self._backdrop_pictures[installed["backdrop"]][1])
@@ -124,6 +139,17 @@ class StyleWindow(Adw.ApplicationWindow):
             return
         picture.set_content_fit(Gtk.ContentFit.COVER)
         picture.set_paintable(_texture(image))
+
+    @property
+    def font(self):
+        return self._fonts[self._font.get_selected()]
+
+    def _show_font(self, *_args):
+        """Essaie la police choisie dans cette fenêtre."""
+        family = self.font
+        if family == installer.SYSTEM:
+            family = Pango.FontDescription.from_string(installer.system_font()).get_family() or "Sans"
+        self._font_provider.load_from_string(f'window, popover {{ font-family: "{family}"; }}')
 
     def _sync_mouse(self, *_args):
         """Chaque réglage n'a de sens que si le précédent est actif."""
@@ -150,6 +176,7 @@ class StyleWindow(Adw.ApplicationWindow):
         desktop.add(self._panel)
         desktop.add(self._menu)
         desktop.add(self._close_left)
+        desktop.add(self._font)
         page.add(desktop)
 
         mouse = Adw.PreferencesGroup(title=_("Mouse"))
@@ -239,7 +266,7 @@ class StyleWindow(Adw.ApplicationWindow):
         choice = (self._selected, self._panel.get_active(), self.dark, self._close_left.get_active(),
                   self._hover.get_active(), self._raise.get_active(), self._menu.get_active(),
                   round(self._delay.get_value()),
-                  self._backdrops.get_selected_children()[0].get_name())
+                  self._backdrops.get_selected_children()[0].get_name(), self.font)
 
         def task():
             if installer.apply(*choice):
