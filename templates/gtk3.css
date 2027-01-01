@@ -98,6 +98,7 @@ check:checked, radio:checked, check:indeterminate { background: {{accent}}; colo
 
 menu, .menu, .context-menu, popover.background { background: {{popover}}; color: {{fg}}; border: 1px solid {{border}}; border-radius: 7px; }
 menuitem:hover, modelbutton:hover { background: {{accent}}; color: {{accent_fg}}; }
+menu menuitem label, .menu menuitem label, .context-menu menuitem label, popover modelbutton label { font-size: 0.91em; }
 menubar { background: {{window}}; color: {{fg}}; box-shadow: inset 0 -1px {{border}}; }
 
 notebook > header { background: {{sidebar}}; border-color: {{border}}; }

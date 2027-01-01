@@ -33,6 +33,7 @@
 }
 .quick-settings { border-radius: 12px; }
 .popup-menu-item { border-radius: 5px; color: {{fg}}; }
+.popup-menu-item, .popup-sub-menu .popup-menu-item { font-size: 0.91em; padding: 7px 12px; }
 .popup-menu-item:hover, .popup-menu-item:focus, .popup-menu-item:selected {
   background-color: {{accent}};
   color: {{accent_fg}};
