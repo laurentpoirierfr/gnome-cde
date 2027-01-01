@@ -13,7 +13,8 @@ les palettes CDE d'origine, en clair comme en sombre.
 
 Couvre GNOME Shell, Ubuntu Dock, GTK 4/libadwaita, GTK 3, les pointeurs de souris
 et les icônes : dossiers, disques, boutons de fenêtre et applications GNOME
-courantes, redessinées d'après celles de CDE. Les autres restent celles de Yaru.
+courantes, redessinées d'après celles de CDE. Les autres restent celles de Yaru ;
+le panneau et le menu les teintent aux couleurs de la palette.
 
 ![Icônes](docs/icones.png)
 ![Pointeurs](docs/pointeurs.png)

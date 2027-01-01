@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.3
 
 - Text buttons, and every button in title bars, are now as tall as the window
   buttons.

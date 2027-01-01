@@ -13,7 +13,8 @@ original CDE palettes, in both light and dark.
 
 It covers GNOME Shell, Ubuntu Dock, GTK 4/libadwaita, GTK 3, mouse pointers and
 icons: folders, drives, window buttons and the common GNOME applications, redrawn
-from their CDE counterparts. All other icons come from Yaru.
+from their CDE counterparts. All other icons come from Yaru;
+the front panel and workspace menu tint them with the palette.
 
 ![Icons](docs/icones.png)
 ![Pointers](docs/pointeurs.png)
