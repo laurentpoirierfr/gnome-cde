@@ -78,6 +78,16 @@ def derive(colors, dark):
         t[f"{name}_fg"] = text_on(color)
         t[name] = _hold_text(color, t[f"{name}_fg"])
 
+    # Icônes : mêmes teintes dans les deux modes, lisibles sur clair et sombre.
+    t["icon_light"] = active.with_(l=0.82, max_c=0.100)
+    t["icon"] = active.with_(l=0.72, max_c=0.120)
+    t["icon_dark"] = active.with_(l=0.58, max_c=0.115)
+    t["icon_deep"] = active.with_(l=0.48, max_c=0.105)
+    t["icon_ink"] = active.with_(l=0.42, max_c=0.095)
+    t["icon_metal_light"] = front.with_(l=0.85, max_c=0.025)
+    t["icon_metal"] = front.with_(l=0.72, max_c=0.035)
+    t["icon_metal_ink"] = front.with_(l=0.45, max_c=0.035)
+
     t["wall_a"] = backdrop.with_(l=0.30 if dark else 0.72, max_c=0.055)
     t["wall_b"] = front.with_(l=0.20 if dark else 0.84, max_c=0.045)
 

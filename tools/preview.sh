@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Photographie le thème dans un GNOME Shell isolé et sans écran.
-# Usage : [CDE_PANEL=1] tools/preview.sh [palette] [dark|light] [dossier de sortie]
+# Usage : [CDE_PANEL=1] [CDE_SIZE=1600x900] tools/preview.sh [palette] [dark|light] [dossier de sortie]
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -22,7 +22,7 @@ cleanup() {
     echo "dossier temporaire à retirer : $home" >&2
 }
 trap cleanup EXIT
-mkdir -p "$home/.local/share/gnome-shell/extensions" "$home/Desktop"
+mkdir -p "$home/.local/share/gnome-shell/extensions" "$home/Desktop"/{Dossier,Projets}
 mkdir -m 700 "$home/run"
 cp -r "$root/tools/shots@gnome-cde" "$home/.local/share/gnome-shell/extensions/"
 
@@ -37,6 +37,6 @@ env -u WAYLAND_DISPLAY -u DISPLAY -u XDG_CONFIG_HOME -u XDG_DATA_HOME \
         gsettings set org.gnome.shell enabled-extensions \
             "[\"gnome-cde@theme\", \"shots@gnome-cde\"${CDE_PANEL:+, \"gnome-cde-panel@theme\"}]"
         gsettings set org.gnome.shell welcome-dialog-last-shown-version 999
-        exec gnome-shell --headless --no-x11 --mode="${CDE_MODE:-ubuntu}" --virtual-monitor 1600x900
+        exec gnome-shell --headless --no-x11 --mode="${CDE_MODE:-ubuntu}" --virtual-monitor "${CDE_SIZE:-1600x900}"
     ' > "$shots/journal.log" 2>&1 || { tail -30 "$shots/journal.log"; exit 1; }
 ls "$shots"/*.png

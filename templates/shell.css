@@ -152,7 +152,9 @@
 .workspace-background { border-radius: 10px; }
 .workspace-thumbnail-indicator { border: 2px solid {{accent}}; border-radius: 6px; }
 .window-caption { background-color: {{title}}; color: {{title_fg}}; border-radius: 5px; }
-.window-close { background-color: {{raised}}; color: {{fg}}; border-radius: 5px; }
+.window-close { background-color: {{title}}; color: {{title_fg}}; border-radius: 7px; border: 1px solid {{panel_edge}}; }
+.window-close:hover { background-color: {{accent}}; color: {{accent_fg}}; }
+.window-close StIcon { icon-size: 18px; }
 .dash-label { background-color: {{popover}}; color: {{fg}}; border: 1px solid {{panel_edge}}; border-radius: 6px; }
 
 /* Dock : le panneau frontal. */

@@ -4,7 +4,7 @@ import re
 import shutil
 from pathlib import Path
 
-from . import palette, wallpaper
+from . import icons, palette, wallpaper
 
 ROOT = Path(__file__).resolve().parent.parent
 UUID = "gnome-cde@theme"
@@ -79,6 +79,10 @@ def build(palette_path, out):
     for variant, values in (("light", light), ("dark", dark)):
         files[f"extension/stylesheet-{variant}.css"] = fill(template["shell"], values)
         files[f"panel/stylesheet-{variant}.css"] = fill(template["panel"], values)
+
+    files[f"icons/{THEME}/index.theme"] = icons.INDEX.format(name=THEME)
+    for name, svg in icons.render(light).items():
+        files[f"icons/{THEME}/{name}"] = svg
 
     for name, text in files.items():
         target = out / name

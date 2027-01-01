@@ -16,6 +16,8 @@ import {DRAWERS, drawerFor} from './drawers.js';
 
 const ICON_SIZE = 36;
 const MAX_FAVORITES = 6;
+const LAUNCHER_WIDTH = 49; // icône, marge intérieure et espacement de panel.css
+const SPARE_WIDTH = 110; // bords du panneau et tiroir supplémentaire éventuel
 const WORKSPACE_COLORS = 4;
 
 /** Le panneau frontal : une barre centrée, collée au bas de l'écran principal. */
@@ -36,17 +38,25 @@ class FrontPanel {
 
         this._launchers = new St.BoxLayout({style_class: 'cde-group'});
         this._drawers = new St.BoxLayout({style_class: 'cde-group'});
-        for (const part of [this._buildClock(), this._launchers, this._buildCenter(), this._drawers])
+        this._clock = this._buildClock();
+        this._center = this._buildCenter();
+        for (const part of [this._clock, this._launchers, this._center, this._drawers])
             this.actor.add_child(part);
 
         Main.layoutManager.addChrome(this.actor, {affectsStruts: true, trackFullscreen: true});
 
         this._connect(this.actor, 'notify::size', () => this._place());
-        this._connect(Main.layoutManager, 'monitors-changed', () => this._place());
+        this._connect(Main.layoutManager, 'monitors-changed', () => {
+            this._place();
+            this._queueRebuild();
+        });
         // La vue d'ensemble a son propre dock : on lui laisse la place.
         this._connect(Main.overview, 'showing', () => this._slide(true));
         this._connect(Main.overview, 'hiding', () => this._slide(false));
-        this._connect(this._workspaces, 'notify::n-workspaces', () => this._syncWorkspaces());
+        this._connect(this._workspaces, 'notify::n-workspaces', () => {
+            this._syncWorkspaces();
+            this._queueRebuild();
+        });
         this._connect(this._workspaces, 'active-workspace-changed', () => this._syncActive());
         this._connect(this._appSystem, 'installed-changed', () => this._queueRebuild());
         this._connect(this._appSystem, 'app-state-changed', () => this._queueRebuild());
@@ -208,17 +218,41 @@ class FrontPanel {
         });
     }
 
+    /** Nombre de lanceurs qui tiennent à côté des autres parties du panneau. */
+    _launcherLimit() {
+        const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        const taken = [this._clock, this._center, this._drawers]
+            .reduce((sum, part) => sum + part.get_preferred_width(-1)[1], SPARE_WIDTH * scale);
+        const width = Main.layoutManager.primaryMonitor?.width ?? 0;
+        return Math.max(1, Math.floor((width - taken) / (LAUNCHER_WIDTH * scale)));
+    }
+
     _rebuild() {
+        this._buildDrawers();
+
+        const running = this._appSystem.get_running();
         const favorites = this._favorites.getFavorites();
         const shown = favorites.slice(0, MAX_FAVORITES);
-        for (const app of this._appSystem.get_running()) {
-            if (!shown.includes(app))
-                shown.push(app);
+        shown.push(...running.filter(app => !shown.includes(app)));
+        // Trop large : on retire d'abord les favoris fermés, puis les dernières ouvertes.
+        const limit = this._launcherLimit();
+        while (shown.length > limit) {
+            const closed = shown.findLastIndex(app => !running.includes(app));
+            shown.splice(closed, 1); // -1 retire le dernier
         }
         this._launchers.destroy_all_children();
         for (const app of shown)
             this._launchers.add_child(this._buildLauncher(app));
 
+        const extra = [...new Set([...favorites, ...running])].filter(app => !shown.includes(app));
+        if (extra.length) {
+            this._drawers.insert_child_at_index(
+                this._buildDrawer('Autres favoris et applications ouvertes', 'starred-symbolic', extra), 0);
+        }
+        this._syncFocus();
+    }
+
+    _buildDrawers() {
         const contents = new Map(DRAWERS.map(({id}) => [id, []]));
         for (const info of this._appSystem.get_installed()) {
             const app = info.should_show() && this._appSystem.lookup_app(info.get_id());
@@ -226,15 +260,11 @@ class FrontPanel {
                 contents.get(drawerFor(info.get_categories())).push(app);
         }
         this._drawers.destroy_all_children();
-        const extra = favorites.slice(MAX_FAVORITES);
-        if (extra.length)
-            this._drawers.add_child(this._buildDrawer('Autres favoris', 'starred-symbolic', extra));
         for (const {id, name, icon} of DRAWERS) {
             const apps = contents.get(id).sort((a, b) => a.get_name().localeCompare(b.get_name()));
             if (apps.length)
                 this._drawers.add_child(this._buildDrawer(name, icon, apps));
         }
-        this._syncFocus();
     }
 
     _buildLauncher(app) {

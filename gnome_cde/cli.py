@@ -24,6 +24,7 @@ def _paths():
         "gtk4": config / "gtk-4.0/gtk.css",
         "theme": data / "themes" / THEME,
         "theme_dark": data / "themes" / f"{THEME}-dark",
+        "icons": data / "icons" / THEME,
         "extension": data / "gnome-shell/extensions" / UUID,
         "panel": data / "gnome-shell/extensions" / PANEL_UUID,
         "backgrounds": data / "backgrounds" / THEME,
@@ -80,6 +81,7 @@ def _wanted_settings(paths):
     dark = _run("gsettings", "get", IFACE, "color-scheme") == "'prefer-dark'"
     return {
         (IFACE, "gtk-theme"): THEME + ("-dark" if dark else ""),
+        (IFACE, "icon-theme"): THEME,
         (BACKGROUND, "picture-uri"): (paths["backgrounds"] / "light.svg").as_uri(),
         (BACKGROUND, "picture-uri-dark"): (paths["backgrounds"] / "dark.svg").as_uri(),
         (BACKGROUND, "picture-options"): "zoom",
@@ -93,15 +95,17 @@ def install(args):
         _install_gtk4(out / "gtk-4.0/gtk.css", paths["gtk4"])
         _replace_dir(out / "themes" / THEME, paths["theme"])
         _replace_dir(out / "themes" / f"{THEME}-dark", paths["theme_dark"])
+        _replace_dir(out / "icons" / THEME, paths["icons"])
         _replace_dir(out / "extension", paths["extension"])
         _replace_dir(out / "panel", paths["panel"])
         _replace_dir(out / "backgrounds", paths["backgrounds"])
 
     wanted = _wanted_settings(paths)
-    if paths["state"].exists():  # ne pas écraser les réglages d'origine
-        state = json.loads(paths["state"].read_text())
-    else:
-        state = {"settings": [[s, k, _run("gsettings", "get", s, k)] for s, k in wanted]}
+    state = json.loads(paths["state"].read_text()) if paths["state"].exists() else {"settings": []}
+    # Ne noter que les réglages pas encore connus : les autres sont déjà les nôtres.
+    known = {(s, k) for s, k, _ in state["settings"]}
+    state["settings"] += [[s, k, _run("gsettings", "get", s, k)]
+                          for s, k in wanted if (s, k) not in known]
     _set_panel(state, args.panel)
     paths["state"].parent.mkdir(parents=True, exist_ok=True)
     paths["state"].write_text(json.dumps(state, indent=2) + "\n")
@@ -128,7 +132,7 @@ def uninstall(_args):
         backup = gtk4.with_name("gtk.css.avant-gnome-cde")
         if backup.is_symlink() or backup.exists():
             backup.rename(gtk4)
-    for name in ("theme", "theme_dark", "extension", "panel", "backgrounds"):
+    for name in ("theme", "theme_dark", "icons", "extension", "panel", "backgrounds"):
         shutil.rmtree(paths[name], ignore_errors=True)
     print("Thème retiré, réglages d'origine restaurés.")
 

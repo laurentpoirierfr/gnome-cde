@@ -1,4 +1,5 @@
 import re
+import xml.etree.ElementTree as ElementTree
 import tempfile
 import unittest
 from pathlib import Path
@@ -39,6 +40,8 @@ class ThemeTest(unittest.TestCase):
             out = build(palettes()["Broica"], Path(tmp) / "out")
             for path in out.rglob("*"):
                 if path.is_file():
+                    if path.suffix == ".svg":
+                        ElementTree.parse(path)
                     self.assertIsNone(re.search(r"\{\{|\}\}", path.read_text()), path)
 
 

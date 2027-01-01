@@ -9,7 +9,8 @@ les palettes CDE d'origine, en clair comme en sombre.
 ![Broica, clair](docs/broica-clair.png)
 
 Testé sous GNOME 50 (Ubuntu 26.04, Wayland). Couvre GNOME Shell, Ubuntu Dock,
-GTK 4/libadwaita et GTK 3. Python 3 suffit, sans dépendance.
+GTK 4/libadwaita, GTK 3, et les icônes de dossiers, de disques et de boutons de fenêtre (les autres
+restent celles de Yaru). Python 3 suffit, sans dépendance.
 
 ## Utilisation
 
@@ -43,6 +44,7 @@ GTK 3 ne suit pas le passage clair/sombre à chaud (relancer `install`).
 | `gnome_cde/palette.py` | dérive toutes les couleurs (OKLCH, contraste 4,5:1) |
 | `templates/*.css` | styles du Shell, de GTK 4 et de GTK 3 |
 | `gnome_cde/wallpaper.py` | fonds d'écran SVG |
+| `gnome_cde/icons.py` | icônes SVG |
 | `extension/` | extension qui charge le style du Shell |
 | `panel/` | extension du panneau frontal |
 
