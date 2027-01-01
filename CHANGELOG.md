@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.1.2
 
-- Smaller text buttons.
+- Smaller text buttons in GTK 3 and GTK 4 applications. Icon-only buttons keep their
+  size.
 
 ## 0.1.1
 
