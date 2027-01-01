@@ -9,6 +9,7 @@ import re
 from pathlib import Path
 
 from .color import Color, contrast, readable, text_on
+from .i18n import _
 
 _LINE = re.compile(r"#([0-9a-fA-F]+)$")
 
@@ -19,13 +20,13 @@ def load(path):
     for line in Path(path).read_text().split():
         match = _LINE.match(line)
         if not match or len(match[1]) not in (6, 12):
-            raise ValueError(f"{path} : ligne invalide {line!r}")
+            raise ValueError(_("{path}: invalid line {line!r}").format(path=path, line=line))
         digits, width = match[1], len(match[1]) // 3
         colors.append(
             Color.from_hex("#" + "".join(digits[i * width:i * width + 2] for i in range(3)))
         )
     if len(colors) != 8:
-        raise ValueError(f"{path} : 8 couleurs attendues, {len(colors)} trouvées")
+        raise ValueError(_("{path}: expected 8 colors, found {count}").format(path=path, count=len(colors)))
     return colors
 
 

@@ -1,0 +1,170 @@
+# Traduction française de GNOME CDE.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Style Manager"
+msgstr "Gestionnaire de style"
+
+msgid "Light"
+msgstr "Clair"
+
+msgid "Dark"
+msgstr "Sombre"
+
+msgid "Front Panel"
+msgstr "Panneau frontal"
+
+msgid "Launchers, workspaces and drawers, in place of Ubuntu Dock"
+msgstr "Lanceurs, espaces de travail et tiroirs, à la place d'Ubuntu Dock"
+
+msgid "Close Button on the Left"
+msgstr "Bouton fermer à gauche"
+
+msgid "CDE layout; otherwise all three buttons are on the right"
+msgstr "Disposition de CDE ; sinon, les trois boutons sont à droite"
+
+msgid "Apply"
+msgstr "Appliquer"
+
+msgid "Palette"
+msgstr "Palette"
+
+msgid "This window previews the selected palette."
+msgstr "La fenêtre montre la palette choisie."
+
+msgid "Open a .dp File"
+msgstr "Ouvrir un fichier .dp"
+
+msgid "Desktop"
+msgstr "Bureau"
+
+msgid "Mode"
+msgstr "Mode"
+
+msgid "Remove Theme…"
+msgstr "Retirer le thème…"
+
+msgid "Main Menu"
+msgstr "Menu principal"
+
+msgid "Failed: {error}"
+msgstr "Échec : {error}"
+
+msgid "Palette applied. Restart running applications."
+msgstr "Palette appliquée. Relance les applications ouvertes."
+
+msgid "Palette installed. Log out and back in."
+msgstr "Palette installée. Ferme puis rouvre ta session."
+
+msgid "CDE Palettes"
+msgstr "Palettes CDE"
+
+msgid "Open a Palette"
+msgstr "Ouvrir une palette"
+
+msgid "Remove Theme?"
+msgstr "Retirer le thème ?"
+
+msgid "Your previous settings will be restored and this manager will leave the menu."
+msgstr "Les réglages d'avant l'installation seront rétablis et ce gestionnaire disparaîtra du menu."
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "Remove"
+msgstr "Retirer"
+
+msgid "Theme removed. Log out and back in."
+msgstr "Thème retiré. Ferme puis rouvre ta session."
+
+msgid "Theme removed, previous settings restored."
+msgstr "Thème retiré, réglages d'origine restaurés."
+
+msgid "A GNOME theme inspired by CDE."
+msgstr "Thème GNOME inspiré de CDE."
+
+msgid "open the style manager"
+msgstr "ouvre le gestionnaire de style"
+
+msgid "list the palettes"
+msgstr "liste les palettes"
+
+msgid "install for the current user"
+msgstr "installe pour l'utilisateur courant"
+
+msgid "remove the theme"
+msgstr "retire le thème"
+
+msgid "generate build/"
+msgstr "génère build/"
+
+msgid "name or .dp file"
+msgstr "nom ou fichier .dp"
+
+msgid "add the front panel in place of Ubuntu Dock"
+msgstr "ajoute le panneau frontal à la place d'Ubuntu Dock"
+
+msgid "close button on the left; keeps the last choice by default"
+msgstr "bouton fermer à gauche ; par défaut, garde le dernier choix"
+
+msgid "error: {error}"
+msgstr "erreur : {error}"
+
+msgid "unknown palette: {name} (available: {known})"
+msgstr "palette inconnue : {name} (disponibles : {known})"
+
+msgid "{path} already exists: move it before installing"
+msgstr "{path} existe déjà : à déplacer avant d'installer"
+
+msgid "Palette, light or dark mode, and front panel"
+msgstr "Palette, mode clair ou sombre et panneau frontal"
+
+msgid "{path}: invalid line {line!r}"
+msgstr "{path} : ligne invalide {line!r}"
+
+msgid "{path}: expected 8 colors, found {count}"
+msgstr "{path} : 8 couleurs attendues, {count} trouvées"
+
+msgid "%a %b %-d"
+msgstr "%a %-d %b"
+
+msgid "Calendar"
+msgstr "Calendrier"
+
+msgid "Lock"
+msgstr "Verrouiller"
+
+msgid "Log Out"
+msgstr "Fermer la session"
+
+msgid "Workspace %d"
+msgstr "Espace de travail %d"
+
+msgid "Other favorites and running applications"
+msgstr "Autres favoris et applications ouvertes"
+
+msgid "Development"
+msgstr "Développement"
+
+msgid "Office"
+msgstr "Bureautique"
+
+msgid "Internet"
+msgstr "Internet"
+
+msgid "Graphics"
+msgstr "Graphisme"
+
+msgid "Sound & Video"
+msgstr "Son et vidéo"
+
+msgid "Games"
+msgstr "Jeux"
+
+msgid "System"
+msgstr "Système"
+
+msgid "Utilities"
+msgstr "Utilitaires"

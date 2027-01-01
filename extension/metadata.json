@@ -1,7 +1,7 @@
 {
   "uuid": "gnome-cde@theme",
   "name": "GNOME CDE",
-  "description": "Style GNOME Shell moderne inspiré de CDE/Motif.",
+  "description": "A modern GNOME Shell style inspired by CDE/Motif.",
   "shell-version": ["48", "49", "50"],
   "version-name": "0.1.0"
 }

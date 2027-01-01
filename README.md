@@ -15,8 +15,7 @@ It covers GNOME Shell, Ubuntu Dock, GTK 4/libadwaita, GTK 3, and the folder,
 drive and window button icons (all other icons come from Yaru).
 
 **Early days:** built for GNOME 50 (Ubuntu 26.04, Wayland) and so far tested in
-an isolated Shell. Earlier versions are untested. The style manager, front panel
-and command line messages are currently in French only.
+an isolated Shell. Earlier versions are untested.
 
 The command line only needs Python 3. The style manager also needs PyGObject,
 GTK 4 and libadwaita (`python3-gi`, `gir1.2-gtk-4.0` and `gir1.2-adw-1` on
@@ -43,7 +42,7 @@ palettes live, and only running applications need a restart. An existing
 
 Coloured frame with notched corners, close button on the left, minimize and
 maximize on the right, as in CDE. To keep all three buttons on the right, turn
-off "Bouton fermer à gauche" in the style manager or use
+off "Close Button on the Left" in the style manager or use
 `install --no-close-left`. The choice is kept when you change palettes.
 
 ### Front panel (optional)
@@ -73,6 +72,7 @@ light/dark changes live: run `install` again.
 | `gnome_cde/icons.py` | SVG icons |
 | `extension/` | extension that loads the Shell style |
 | `panel/` | front panel extension |
+| `po/*.po` | translations (gettext) |
 
 ```bash
 python3 -m unittest discover -s tests    # contrast of every palette, generation
@@ -81,6 +81,12 @@ tools/preview.sh Crimson dark            # screenshots in shots/, isolated headl
 CDE_PANEL=1 tools/preview.sh             # same, with the front panel
 CDE_SCENE=style tools/preview.sh         # live palette switch
 ```
+
+### Translations
+
+The interface follows the system language; English and French are included. To
+add a language, copy `po/fr.po` to `po/<code>.po` and translate the `msgstr`
+lines. No gettext tools are needed, and the tests check that nothing is missing.
 
 ## Origin and licence
 

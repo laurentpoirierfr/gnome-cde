@@ -11,6 +11,7 @@ gi.require_version("GdkPixbuf", "2.0")
 from gi.repository import Adw, Gdk, GdkPixbuf, Gio, GLib, Gtk  # noqa: E402
 
 from . import installer, palette  # noqa: E402
+from .i18n import _  # noqa: E402
 from .build import gtk4_preview, palettes  # noqa: E402
 
 # Au-dessus du gtk.css de l'utilisateur, qui porte la palette déjà installée.
@@ -48,7 +49,7 @@ def texture(svg, scale=2):
 
 class StyleWindow(Adw.ApplicationWindow):
     def __init__(self, app):
-        super().__init__(application=app, title="Gestionnaire de style",
+        super().__init__(application=app, title=_("Style Manager"),
                          default_width=760, default_height=800)
         self._pictures = {}  # nom ou chemin de palette -> (couleurs, image)
         self._provider = Gtk.CssProvider()
@@ -69,20 +70,20 @@ class StyleWindow(Adw.ApplicationWindow):
                 self._selected = "Broica"
 
         self._mode = Adw.ToggleGroup(valign=Gtk.Align.CENTER)
-        for name, label in (("light", "Clair"), ("dark", "Sombre")):
+        for name, label in (("light", _("Light")), ("dark", _("Dark"))):
             self._mode.add(Adw.Toggle(name=name, label=label))
         self._mode.set_active_name("dark" if installer.is_dark() else "light")
-        self._panel = Adw.SwitchRow(title="Panneau frontal", active=installed["panel"],
-                                    subtitle="Lanceurs, espaces de travail et tiroirs, à la place d'Ubuntu Dock")
-        self._close_left = Adw.SwitchRow(title="Bouton fermer à gauche", active=installed["close_left"],
-                                         subtitle="Disposition de CDE ; sinon, les trois boutons sont à droite")
-        self._apply = Gtk.Button(label="Appliquer", css_classes=["suggested-action"])
+        self._panel = Adw.SwitchRow(title=_("Front Panel"), active=installed["panel"],
+                                    subtitle=_("Launchers, workspaces and drawers, in place of Ubuntu Dock"))
+        self._close_left = Adw.SwitchRow(title=_("Close Button on the Left"), active=installed["close_left"],
+                                         subtitle=_("CDE layout; otherwise all three buttons are on the right"))
+        self._apply = Gtk.Button(label=_("Apply"), css_classes=["suggested-action"])
         self._build_layout()
 
         # Brancher après coup : rien ne doit réagir à l'état initial.
         self._flow.connect("selected-children-changed", self._on_selected)
-        self._mode.connect("notify::active-name", lambda *_: self._refresh())
-        self._apply.connect("clicked", lambda _: self._run(self._do_apply))
+        self._mode.connect("notify::active-name", lambda *_args: self._refresh())
+        self._apply.connect("clicked", lambda _button: self._run(self._do_apply))
         self._select(self._selected)
         self._refresh()
 
@@ -92,14 +93,14 @@ class StyleWindow(Adw.ApplicationWindow):
 
     def _build_layout(self):
         page = Adw.PreferencesPage()
-        colors = Adw.PreferencesGroup(title="Palette", description="La fenêtre montre la palette choisie.")
+        colors = Adw.PreferencesGroup(title=_("Palette"), description=_("This window previews the selected palette."))
         load = Gtk.Button(valign=Gtk.Align.CENTER, css_classes=["flat"],
-                          child=Adw.ButtonContent(icon_name="document-open-symbolic", label="Ouvrir un fichier .dp"))
+                          child=Adw.ButtonContent(icon_name="document-open-symbolic", label=_("Open a .dp File")))
         load.connect("clicked", self._on_open)
         colors.set_header_suffix(load)
         colors.add(self._flow)
-        desktop = Adw.PreferencesGroup(title="Bureau")
-        mode = Adw.ActionRow(title="Mode")
+        desktop = Adw.PreferencesGroup(title=_("Desktop"))
+        mode = Adw.ActionRow(title=_("Mode"))
         mode.add_suffix(self._mode)
         desktop.add(mode)
         desktop.add(self._panel)
@@ -108,7 +109,7 @@ class StyleWindow(Adw.ApplicationWindow):
         page.add(colors)
 
         menu = Gio.Menu()
-        menu.append("Retirer le thème…", "win.remove")
+        menu.append(_("Remove Theme…"), "win.remove")
         action = Gio.SimpleAction(name="remove")
         action.connect("activate", self._on_remove)
         self.add_action(action)
@@ -116,7 +117,7 @@ class StyleWindow(Adw.ApplicationWindow):
         header = Adw.HeaderBar()
         header.pack_start(self._apply)
         header.pack_end(Gtk.MenuButton(icon_name="open-menu-symbolic", menu_model=menu,
-                                       tooltip_text="Menu principal"))
+                                       tooltip_text=_("Main Menu")))
         self._toasts = Adw.ToastOverlay(child=page)
         view = Adw.ToolbarView(content=self._toasts)
         view.add_top_bar(header)
@@ -149,7 +150,7 @@ class StyleWindow(Adw.ApplicationWindow):
         """Redessine les miniatures et habille la fenêtre de la palette choisie."""
         Adw.StyleManager.get_default().set_color_scheme(
             Adw.ColorScheme.FORCE_DARK if self.dark else Adw.ColorScheme.FORCE_LIGHT)
-        for colors, picture, _ in self._pictures.values():
+        for colors, picture, _child in self._pictures.values():
             picture.set_paintable(texture(thumbnail(palette.derive(colors, self.dark))))
         self._provider.load_from_string(gtk4_preview(self._pictures[self._selected][0], self.dark))
 
@@ -167,7 +168,7 @@ class StyleWindow(Adw.ApplicationWindow):
             try:
                 message = task()
             except Exception as error:  # noqa: BLE001 - tout échec doit se voir
-                message = f"Échec : {getattr(error, 'stderr', None) or error}"
+                message = _("Failed: {error}").format(error=getattr(error, "stderr", None) or error)
             GLib.idle_add(done, message)
 
         threading.Thread(target=thread, daemon=True).start()
@@ -177,16 +178,16 @@ class StyleWindow(Adw.ApplicationWindow):
 
         def task():
             if installer.apply(*choice):
-                return "Palette appliquée. Relance les applications ouvertes."
-            return "Palette installée. Ferme puis rouvre ta session."
+                return _("Palette applied. Restart running applications.")
+            return _("Palette installed. Log out and back in.")
         return task
 
     def _on_open(self, _button):
-        files = Gtk.FileFilter(name="Palettes CDE")
+        files = Gtk.FileFilter(name=_("CDE Palettes"))
         files.add_pattern("*.dp")
         filters = Gio.ListStore.new(Gtk.FileFilter)
         filters.append(files)
-        Gtk.FileDialog(title="Ouvrir une palette", filters=filters).open(self, None, self._on_opened)
+        Gtk.FileDialog(title=_("Open a Palette"), filters=filters).open(self, None, self._on_opened)
 
     def _on_opened(self, dialog, result):
         try:
@@ -202,21 +203,21 @@ class StyleWindow(Adw.ApplicationWindow):
         self._refresh()
         self._select(path)
 
-    def _on_remove(self, *_):
+    def _on_remove(self, *_args):
         dialog = Adw.AlertDialog(
-            heading="Retirer le thème ?",
-            body="Les réglages d'avant l'installation seront rétablis et ce gestionnaire disparaîtra du menu.")
-        dialog.add_response("cancel", "Annuler")
-        dialog.add_response("remove", "Retirer")
+            heading=_("Remove Theme?"),
+            body=_("Your previous settings will be restored and this manager will leave the menu."))
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("remove", _("Remove"))
         dialog.set_response_appearance("remove", Adw.ResponseAppearance.DESTRUCTIVE)
         dialog.set_close_response("cancel")
-        dialog.connect("response::remove", lambda *_: self._run(self._do_remove))
+        dialog.connect("response::remove", lambda *_args: self._run(self._do_remove))
         dialog.present(self)
 
     def _do_remove(self):
         def task():
             installer.remove()
-            return "Thème retiré. Ferme puis rouvre ta session."
+            return _("Theme removed. Log out and back in.")
         return task
 
 

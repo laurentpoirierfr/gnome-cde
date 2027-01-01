@@ -8,7 +8,9 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from . import i18n
 from .build import PANEL_UUID, ROOT, THEME, UUID, build, find_palette
+from .i18n import _
 
 IFACE = "org.gnome.desktop.interface"
 BACKGROUND = "org.gnome.desktop.background"
@@ -16,7 +18,7 @@ WINDOWS = "org.gnome.desktop.wm.preferences"
 SHELL = "org.gnome.shell"
 DOCK_UUID = "ubuntu-dock@ubuntu.com"
 APP_ID = "org.gnomecde.Style"
-PROGRAM = ("gnome-cde", "gnome_cde", "palettes", "templates", "extension", "panel")
+PROGRAM = ("gnome-cde", "gnome_cde", "palettes", "po", "templates", "extension", "panel")
 MARK = "/* gnome-cde */\n"
 
 
@@ -77,9 +79,17 @@ def _install_gtk4(source, target):
     if target.is_symlink() or target.exists():
         if not (target.is_file() and target.read_text().startswith(MARK)):
             if backup.is_symlink() or backup.exists():
-                raise ValueError(f"{backup} existe déjà : à déplacer avant d'installer")
+                raise ValueError(_("{path} already exists: move it before installing").format(path=backup))
             target.rename(backup)
     target.write_text(MARK + source.read_text())
+
+
+def _localized(key, text):
+    """Lignes d'un fichier .desktop : le texte source, puis chaque traduction."""
+    lines = [f"{key}={text}\n"]
+    lines += [f"{key}[{language}]={entries[text]}\n"
+              for language, entries in i18n.catalogs().items() if text in entries]
+    return "".join(lines)
 
 
 def _install_program(paths):
@@ -95,10 +105,11 @@ def _install_program(paths):
                 shutil.copy2(source, target)
     paths["launcher"].parent.mkdir(parents=True, exist_ok=True)
     paths["launcher"].write_text(
-        "[Desktop Entry]\nType=Application\nName=Gestionnaire de style\n"
-        "Comment=Palette, mode clair ou sombre et panneau frontal\n"
+        "[Desktop Entry]\nType=Application\n"
+        + _localized("Name", "Style Manager")
+        + _localized("Comment", "Palette, light or dark mode, and front panel") +
         f'Exec="{paths["app"] / "gnome-cde"}" style\nIcon={APP_ID}\n'
-        "Categories=Settings;DesktopSettings;\nKeywords=CDE;thème;palette;couleurs;\n")
+        "Categories=Settings;DesktopSettings;\nKeywords=CDE;theme;thème;palette;colors;couleurs;\n")
 
 
 def _reload_shell(uuids):

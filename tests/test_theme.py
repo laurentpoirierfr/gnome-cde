@@ -1,10 +1,14 @@
+import ast
+import gettext
+import io
 import re
 import xml.etree.ElementTree as ElementTree
 import tempfile
 import unittest
 from pathlib import Path
 
-from gnome_cde.build import build, palettes
+from gnome_cde import i18n
+from gnome_cde.build import ROOT, build, palettes
 from gnome_cde.color import Color, contrast
 from gnome_cde.palette import derive, load
 
@@ -39,10 +43,27 @@ class ThemeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = build(palettes()["Broica"], Path(tmp) / "out")
             for path in out.rglob("*"):
-                if path.is_file():
+                if path.is_file() and path.suffix != ".mo":
                     if path.suffix == ".svg":
                         ElementTree.parse(path)
                     self.assertIsNone(re.search(r"\{\{|\}\}", path.read_text()), path)
+
+    def test_translations_are_complete(self):
+        used = {"Style Manager", "Palette, light or dark mode, and front panel"}  # .desktop
+        for path in (ROOT / "gnome_cde").glob("*.py"):
+            for node in ast.walk(ast.parse(path.read_text())):
+                if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "_":
+                    used.add(node.args[0].value)
+        used |= set(re.findall(r"\b_\('([^']+)'\)", (ROOT / "panel/extension.js").read_text()))
+        used |= set(re.findall(r"name: '([^']+)'", (ROOT / "panel/drawers.js").read_text()))
+        fields = re.compile(r"\{\w+[^}]*\}|%d")
+        for language, entries in i18n.catalogs().items():
+            with self.subTest(language=language):
+                self.assertEqual(set(entries) - {""}, used)
+                mo = gettext.GNUTranslations(io.BytesIO(i18n.compile_mo(entries)))
+                for source in used:
+                    self.assertEqual(mo.gettext(source), entries[source])
+                    self.assertEqual(sorted(fields.findall(source)), sorted(fields.findall(entries[source])))
 
 
 if __name__ == "__main__":

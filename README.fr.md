@@ -72,6 +72,7 @@ GTK 3 ne suit pas le passage clair/sombre à chaud (relancer `install`).
 | `gnome_cde/icons.py` | icônes SVG |
 | `extension/` | extension qui charge le style du Shell |
 | `panel/` | extension du panneau frontal |
+| `po/*.po` | traductions (gettext) |
 
 ```bash
 python3 -m unittest discover -s tests    # contraste de chaque palette, génération
@@ -80,6 +81,13 @@ tools/preview.sh Crimson dark            # captures dans shots/, Shell isolé sa
 CDE_PANEL=1 tools/preview.sh             # idem avec le panneau frontal
 CDE_SCENE=style tools/preview.sh         # changement de palette à chaud
 ```
+
+### Traductions
+
+L'interface suit la langue du système ; l'anglais et le français sont fournis.
+Pour ajouter une langue, copie `po/fr.po` en `po/<code>.po` et traduis les lignes
+`msgstr`. Aucun outil gettext n'est requis, et les tests vérifient qu'il ne
+manque rien.
 
 ## Origine et licence
 

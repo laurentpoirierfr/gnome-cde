@@ -4,7 +4,8 @@ import re
 import shutil
 from pathlib import Path
 
-from . import icons, palette, wallpaper
+from . import i18n, icons, palette, wallpaper
+from .i18n import _
 
 ROOT = Path(__file__).resolve().parent.parent
 UUID = "gnome-cde@theme"
@@ -24,7 +25,7 @@ def find_palette(name):
         return known[name]
     if Path(name).is_file():
         return Path(name)
-    raise ValueError(f"palette inconnue : {name} (disponibles : {', '.join(known)})")
+    raise ValueError(_("unknown palette: {name} (available: {known})").format(name=name, known=", ".join(known)))
 
 
 def fill(template, values):
@@ -97,4 +98,8 @@ def build(palette_path, out):
         target.write_text(text)
     for name in ("extension", "panel"):
         shutil.copytree(ROOT / name, out / name, dirs_exist_ok=True)
+    for language, entries in i18n.catalogs().items():
+        target = out / "panel/locale" / language / "LC_MESSAGES" / f"{i18n.DOMAIN}.mo"
+        target.parent.mkdir(parents=True)
+        target.write_bytes(i18n.compile_mo(entries))
     return out

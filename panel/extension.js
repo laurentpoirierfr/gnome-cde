@@ -5,7 +5,7 @@ import Gio from 'gi://Gio';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
-import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 import {AppMenu} from 'resource:///org/gnome/shell/ui/appMenu.js';
 import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -120,7 +120,7 @@ class FrontPanel {
             track_hover: true,
             y_align: Clutter.ActorAlign.CENTER,
         });
-        button.connect('clicked', (_, mouse) => {
+        button.connect('clicked', (_button, mouse) => {
             this._tooltip.hide();
             onClick(mouse, button);
         });
@@ -160,12 +160,12 @@ class FrontPanel {
             const now = GLib.DateTime.new_now_local();
             const short = this._settings.get_string('clock-format') === '12h' ? '%-I:%M' : '%H:%M';
             time.text = now.format(short);
-            date.text = now.format('%a %-d %b');
+            date.text = now.format(_('%a %b %-d'));
         };
         this._connect(this._wallClock, 'notify::clock', update);
         this._connect(this._settings, 'changed::clock-format', update);
         update();
-        return this._button('Calendrier', box, 'cde-clock',
+        return this._button(_('Calendar'), box, 'cde-clock',
             () => Main.panel.statusArea.dateMenu.menu.toggle());
     }
 
@@ -180,10 +180,10 @@ class FrontPanel {
             y_align: Clutter.ActorAlign.CENTER,
         });
         const center = new St.BoxLayout({style_class: 'cde-center'});
-        center.add_child(action('Verrouiller', 'system-lock-screen-symbolic',
+        center.add_child(action(_('Lock'), 'system-lock-screen-symbolic',
             () => actions.activateLockScreen()));
         center.add_child(this._grid);
-        center.add_child(action('Fermer la session', 'system-log-out-symbolic',
+        center.add_child(action(_('Log Out'), 'system-log-out-symbolic',
             () => actions.activateLogout()));
         return center;
     }
@@ -193,7 +193,7 @@ class FrontPanel {
         const count = this._workspaces.n_workspaces;
         const columns = Math.max(2, Math.ceil(count / 2));
         for (let i = 0; i < count; i++) {
-            const button = this._button(`Espace de travail ${i + 1}`,
+            const button = this._button(_('Workspace %d').replace('%d', i + 1),
                 new St.Label({text: `${i + 1}`, x_align: Clutter.ActorAlign.CENTER}),
                 `cde-workspace cde-workspace-${i % WORKSPACE_COLORS + 1}`,
                 () => this._workspaces.get_workspace_by_index(i)?.activate(global.get_current_time()));
@@ -247,7 +247,7 @@ class FrontPanel {
         const extra = [...new Set([...favorites, ...running])].filter(app => !shown.includes(app));
         if (extra.length) {
             this._drawers.insert_child_at_index(
-                this._buildDrawer('Autres favoris et applications ouvertes', 'starred-symbolic', extra), 0);
+                this._buildDrawer(_('Other favorites and running applications'), 'starred-symbolic', extra), 0);
         }
         this._syncFocus();
     }
@@ -263,7 +263,7 @@ class FrontPanel {
         for (const {id, name, icon} of DRAWERS) {
             const apps = contents.get(id).sort((a, b) => a.get_name().localeCompare(b.get_name()));
             if (apps.length)
-                this._drawers.add_child(this._buildDrawer(name, icon, apps));
+                this._drawers.add_child(this._buildDrawer(_(name), icon, apps));
         }
     }
 
@@ -303,7 +303,7 @@ class FrontPanel {
         menu.actor.hide();
         Main.uiGroup.add_child(menu.actor);
         this._menus.addMenu(menu);
-        menu.connect('open-state-changed', (_, open) => (button.checked = open));
+        menu.connect('open-state-changed', (_menu, open) => (button.checked = open));
         button.connect('destroy', () => menu.destroy());
         return menu;
     }
@@ -329,7 +329,7 @@ class FrontPanel {
         }));
         box.add_child(new St.Icon({icon_name: icon, icon_size: 22, x_align: Clutter.ActorAlign.CENTER}));
 
-        const button = this._button(name, box, 'cde-drawer', (_, source) => {
+        const button = this._button(name, box, 'cde-drawer', (_mouse, source) => {
             source._menu ??= this._attachMenu(source, this._buildDrawerMenu(source, name, apps));
             source._menu.toggle();
         });
