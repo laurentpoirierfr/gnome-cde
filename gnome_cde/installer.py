@@ -17,6 +17,7 @@ IFACE = "org.gnome.desktop.interface"
 BACKGROUND = "org.gnome.desktop.background"
 WINDOWS = "org.gnome.desktop.wm.preferences"
 SHELL = "org.gnome.shell"
+MAX_DELAY = 10000  # borne du schéma GNOME, en millisecondes
 # Extensions optionnelles : ce qu'elles remplacent, et la note prise dans l'état.
 REPLACES = {
     PANEL_UUID: ("ubuntu-dock@ubuntu.com", "dock_disabled"),
@@ -160,20 +161,23 @@ def current():
     return {"palette": state.get("palette"), "panel": state.get("panel", False),
             "close_left": state.get("close_left", True), "menu": state.get("menu", False),
             "hover_focus": _run("gsettings", "get", WINDOWS, "focus-mode") != "'click'",
-            "auto_raise": _run("gsettings", "get", WINDOWS, "auto-raise") == "true"}
+            "auto_raise": _run("gsettings", "get", WINDOWS, "auto-raise") == "true",
+            "raise_delay": int(_run("gsettings", "get", WINDOWS, "auto-raise-delay"))}
 
 
 def apply(palette, panel=False, dark=None, close_left=None,
-          hover_focus=None, auto_raise=None, menu=None):
+          hover_focus=None, auto_raise=None, menu=None, raise_delay=None):
     """Installe une palette. `dark` règle aussi le mode du bureau, sauf None.
 
     `close_left` place le bouton fermer à gauche, `hover_focus` active la
-    fenêtre sous le pointeur et `auto_raise` la fait passer devant. `menu`
-    installe le menu du fond à la place des icônes de bureau. Pour ces quatre-là,
-    None garde le choix en place.
+    fenêtre sous le pointeur et `auto_raise` la fait passer devant après
+    `raise_delay` millisecondes. `menu` installe le menu du fond à la place des
+    icônes de bureau. Pour tous ceux-là, None garde le choix en place.
 
     Renvoie vrai si le Shell a tout pris en compte sans reconnexion.
     """
+    if raise_delay is not None and not 0 <= raise_delay <= MAX_DELAY:
+        raise ValueError(_("the delay must be between 0 and {max} ms").format(max=MAX_DELAY))
     paths = _paths()
     source = find_palette(palette)
     if close_left is None:
@@ -208,6 +212,8 @@ def apply(palette, panel=False, dark=None, close_left=None,
         wanted[WINDOWS, "focus-mode"] = "sloppy" if hover_focus else "click"
     if auto_raise is not None:
         wanted[WINDOWS, "auto-raise"] = str(auto_raise).lower()
+    if raise_delay is not None:
+        wanted[WINDOWS, "auto-raise-delay"] = str(raise_delay)
     state = _read_state(paths)
     # Ne noter que les réglages pas encore connus : les autres sont déjà les nôtres.
     known = {(s, k) for s, k, _ in state["settings"]}

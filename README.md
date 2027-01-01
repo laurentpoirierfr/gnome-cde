@@ -66,6 +66,7 @@ files stay in your Desktop folder. Disabling the menu brings them back.
 Pointers take the palette's colours, hourglass included. As in CDE, windows can be
 activated by moving the pointer over them, and optionally raised: see "Mouse" in
 the style manager, or `install --hover-focus --auto-raise`. Both are off by default.
+`--raise-delay 800` sets how long to wait before raising, in milliseconds.
 
 ### Front panel (optional)
 

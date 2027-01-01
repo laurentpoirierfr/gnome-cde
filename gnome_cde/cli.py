@@ -17,7 +17,8 @@ def _build(args):
 
 def _install(args):
     live = installer.apply(args.palette, args.panel, close_left=args.close_left,
-                           hover_focus=args.hover_focus, auto_raise=args.auto_raise, menu=args.menu)
+                           hover_focus=args.hover_focus, auto_raise=args.auto_raise, menu=args.menu,
+                           raise_delay=args.raise_delay)
     print(_("Palette applied. Restart running applications.") if live else
           _("Palette installed. Log out and back in."))
 
@@ -58,6 +59,8 @@ def main():
                                  help=_("activate the window under the pointer"))
             command.add_argument("--auto-raise", action=argparse.BooleanOptionalAction,
                                  help=_("raise the window activated by the pointer"))
+            command.add_argument("--raise-delay", type=int, metavar="MS",
+                                 help=_("delay before raising, in milliseconds"))
     args = parser.parse_args()
     try:
         return args.run(args)

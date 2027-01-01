@@ -224,6 +224,10 @@ async function shootStyle() {
     Gio.Subprocess.new(['python3', `${GLib.getenv('CDE_TOOLS')}/demo_style.py`],
         Gio.SubprocessFlags.NONE);
     await wait(3500);
+    if (!global.get_window_actors().some(a => a.meta_window.title?.includes('tyle'))) {
+        console.log('shots: ÉCHEC, le gestionnaire de style ne s\'est pas ouvert');
+        return;
+    }
     await shoot('style-avant');
     await wait(2000);
     await shoot('style-apercu');
@@ -235,6 +239,8 @@ async function shootStyle() {
         await wait(100);
     console.log(`shots: palette appliquée ${applied()}, ${Math.round((GLib.get_monotonic_time() - start) / 1000)} ms`);
     await wait(2000);
+    const mouse = new Gio.Settings({schema_id: 'org.gnome.desktop.wm.preferences'});
+    console.log(`shots: délai ${mouse.get_int('auto-raise-delay')} ms, survol ${mouse.get_string('focus-mode')}`);
     await shoot('style-applique');
 }
 

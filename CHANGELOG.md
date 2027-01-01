@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Style manager and `--raise-delay`: set the delay before a hovered window is raised.
+
 ## 0.1.0
 
 First release. Built for GNOME 50 (Ubuntu 26.04, Wayland) and tested so far only

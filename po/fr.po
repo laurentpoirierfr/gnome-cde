@@ -207,3 +207,15 @@ msgstr "Paramètres d'affichage"
 
 msgid "Settings"
 msgstr "Paramètres"
+
+msgid "the delay must be between 0 and {max} ms"
+msgstr "le délai doit être compris entre 0 et {max} ms"
+
+msgid "delay before raising, in milliseconds"
+msgstr "délai avant de passer devant, en millisecondes"
+
+msgid "Delay Before Raising"
+msgstr "Délai avant de passer devant"
+
+msgid "In milliseconds"
+msgstr "En millisecondes"

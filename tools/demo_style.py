@@ -16,6 +16,7 @@ def scenario(window):
         window._select("Delphinium")
         window._mode.set_active_name("light")
         window._close_left.set_active(False)
+        window._delay.set_value(window._delay.get_value() + 100)
 
     GLib.timeout_add(4000, choose)
     GLib.timeout_add(6000, lambda: window._apply.emit("clicked"))

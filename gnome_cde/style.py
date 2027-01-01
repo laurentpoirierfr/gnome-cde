@@ -8,7 +8,7 @@ import gi
 gi.require_version("Adw", "1")
 gi.require_version("Gtk", "4.0")
 gi.require_version("GdkPixbuf", "2.0")
-from gi.repository import Adw, Gdk, GdkPixbuf, Gio, GLib, GObject, Gtk  # noqa: E402
+from gi.repository import Adw, Gdk, GdkPixbuf, Gio, GLib, Gtk  # noqa: E402
 
 from . import installer, palette  # noqa: E402
 from .i18n import _  # noqa: E402
@@ -83,7 +83,13 @@ class StyleWindow(Adw.ApplicationWindow):
                                     subtitle=_("The window under the pointer gets the keyboard, without a click"))
         self._raise = Adw.SwitchRow(title=_("Raise on Hover"), active=installed["auto_raise"],
                                     subtitle=_("After a short delay, the active window comes to the front"))
-        self._hover.bind_property("active", self._raise, "sensitive", GObject.BindingFlags.SYNC_CREATE)
+        self._delay = Adw.SpinRow.new_with_range(0, installer.MAX_DELAY, 100)
+        self._delay.set_title(_("Delay Before Raising"))
+        self._delay.set_subtitle(_("In milliseconds"))
+        self._delay.set_value(installed["raise_delay"])
+        for row in (self._hover, self._raise):
+            row.connect("notify::active", self._sync_mouse)
+        self._sync_mouse()
         self._apply = Gtk.Button(label=_("Apply"), css_classes=["suggested-action"])
         self._build_layout()
 
@@ -93,6 +99,12 @@ class StyleWindow(Adw.ApplicationWindow):
         self._apply.connect("clicked", lambda _button: self._run(self._do_apply))
         self._select(self._selected)
         self._refresh()
+
+    def _sync_mouse(self, *_args):
+        """Chaque réglage n'a de sens que si le précédent est actif."""
+        hover = self._hover.get_active()
+        self._raise.set_sensitive(hover)
+        self._delay.set_sensitive(hover and self._raise.get_active())
 
     @property
     def dark(self):
@@ -118,6 +130,7 @@ class StyleWindow(Adw.ApplicationWindow):
         mouse = Adw.PreferencesGroup(title=_("Mouse"))
         mouse.add(self._hover)
         mouse.add(self._raise)
+        mouse.add(self._delay)
         page.add(mouse)
         page.add(colors)
 
@@ -188,7 +201,8 @@ class StyleWindow(Adw.ApplicationWindow):
 
     def _do_apply(self):
         choice = (self._selected, self._panel.get_active(), self.dark, self._close_left.get_active(),
-                  self._hover.get_active(), self._raise.get_active(), self._menu.get_active())
+                  self._hover.get_active(), self._raise.get_active(), self._menu.get_active(),
+                  round(self._delay.get_value()))
 
         def task():
             if installer.apply(*choice):

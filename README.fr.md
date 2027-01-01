@@ -67,7 +67,8 @@ ramène.
 Les pointeurs prennent les couleurs de la palette, sablier compris. Comme sous
 CDE, le survol peut activer les fenêtres, et au besoin les faire passer devant :
 groupe « Souris » du gestionnaire de style, ou `install --hover-focus
---auto-raise`. Les deux sont désactivés par défaut.
+--auto-raise`. Les deux sont désactivés par défaut. `--raise-delay 800` règle
+l'attente avant de passer devant, en millisecondes.
 
 ### Panneau frontal (optionnel)
 
