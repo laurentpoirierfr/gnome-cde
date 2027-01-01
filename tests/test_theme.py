@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from gnome_cde import __version__, cursors, i18n
+from gnome_cde import __version__, cursors, i18n, wallpaper
 from gnome_cde.build import ROOT, build, palettes
 from gnome_cde.color import Color, contrast
 from gnome_cde.palette import derive, load
@@ -63,6 +63,15 @@ class ThemeTest(unittest.TestCase):
                 # Rien ne doit être rogné par le bord de l'image.
                 edge = [pixels[(a * 32 + b) * 4 + 3] for i in range(32) for a, b in ((0, i), (31, i), (i, 0), (i, 31))]
                 self.assertLess(max(edge), 200)
+
+    def test_backdrops(self):
+        colors = derive(load(palettes()["Crimson"]), True)
+        for pattern in wallpaper.PATTERNS:
+            with self.subTest(pattern=pattern):
+                svg = wallpaper.render(colors, pattern)
+                ElementTree.fromstring(svg)
+                self.assertEqual(svg, wallpaper.render(colors, pattern))  # même tirage à chaque fois
+                self.assertLess(len(svg), 300_000)
 
     def test_version(self):
         for name in ("extension", "panel", "menu"):

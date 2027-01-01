@@ -44,6 +44,22 @@ export function appsByDrawer(appSystem) {
         .filter(({apps}) => apps.length);
 }
 
+// Applications qui désignent leur icône par un fichier, hors de portée du
+// thème : leur donner l'icône de même rôle. Les logos de marque restent tels quels.
+const THEMED = {'snap-store_snap-store.desktop': 'org.gnome.Software'};
+
+/**
+ * @param {Shell.App} app - application
+ * @param {number} size - côté, en pixels
+ * @returns {Clutter.Actor} son icône, celle du thème si possible
+ */
+export function appIcon(app, size) {
+    const name = THEMED[app.get_id()];
+    return name
+        ? new St.Icon({icon_name: name, fallback_gicon: app.get_icon(), icon_size: size})
+        : app.create_icon_texture(size);
+}
+
 /**
  * Menu d'une catégorie, dont la liste défile si elle est longue.
  *
@@ -61,7 +77,7 @@ export function appsMenu(source, alignment, side, name, apps, launched = () => {
     const section = new PopupMenu.PopupMenuSection();
     const addApp = app => {
         const item = new PopupMenu.PopupBaseMenuItem();
-        item.add_child(app.create_icon_texture(24));
+        item.add_child(appIcon(app, 24));
         item.add_child(new St.Label({text: app.get_name(), y_align: Clutter.ActorAlign.CENTER}));
         item.connect('activate', () => {
             menu.close();

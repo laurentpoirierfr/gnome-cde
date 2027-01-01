@@ -49,6 +49,15 @@ maximize on the right, as in CDE. To keep all three buttons on the right, turn
 off "Close Button on the Left" in the style manager or use
 `install --no-close-left`. The choice is kept when you change palettes.
 
+### Background
+
+Five patterns in the palette's colours, redrawn from the CDE backdrops: `gradient`
+(default), `paver`, `lattice`, `weave` and `drops`. Pick one in the style manager or
+with `install --backdrop paver`. "My Picture" (`--backdrop own`) keeps your own
+wallpaper, and a picture you set later in GNOME Settings is left alone.
+
+![Backgrounds](docs/fonds.png)
+
 ### Workspace menu (optional)
 
 Right-click the background, as in CDE, to get your applications by category, the

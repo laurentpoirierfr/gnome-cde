@@ -102,6 +102,8 @@ def derive(colors, dark):
 
     t["wall_a"] = backdrop.with_(l=0.30 if dark else 0.72, max_c=0.055)
     t["wall_b"] = front.with_(l=0.20 if dark else 0.84, max_c=0.045)
+    t["wall_line"] = backdrop.with_(l=0.15 if dark else 0.58, max_c=0.055)
+    t["wall_glint"] = backdrop.with_(l=0.40 if dark else 0.90, max_c=0.045)
 
     out = {name: color.hex() for name, color in t.items()}
     # Biseau Motif ramené à un filet : lumière en haut, ombre en bas.

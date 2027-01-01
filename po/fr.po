@@ -219,3 +219,30 @@ msgstr "Délai avant de passer devant"
 
 msgid "In milliseconds"
 msgstr "En millisecondes"
+
+msgid "unknown backdrop: {name}"
+msgstr "fond inconnu : {name}"
+
+msgid "background pattern, or own to keep your picture"
+msgstr "motif du fond, ou own pour garder ton image"
+
+msgid "Background"
+msgstr "Fond"
+
+msgid "Dither"
+msgstr "Trame"
+
+msgid "Pavers"
+msgstr "Pavés"
+
+msgid "Lattice"
+msgstr "Treillis"
+
+msgid "Basketwork"
+msgstr "Vannerie"
+
+msgid "Water Drops"
+msgstr "Gouttes d'eau"
+
+msgid "My Picture"
+msgstr "Mon image"

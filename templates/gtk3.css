@@ -23,6 +23,7 @@ headerbar, .titlebar {
   text-shadow: none;
 }
 headerbar:backdrop, .titlebar:backdrop { background: {{title_backdrop}}; color: {{title_backdrop_fg}}; }
+headerbar .title, .titlebar .title { font-size: 0.87em; }
 .maximized headerbar, .tiled headerbar, .maximized .titlebar { border-radius: 0; }
 /* Cadre CDE, en ombres pleines : GTK 3 peint la dernière par-dessus les autres. */
 decoration {

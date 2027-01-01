@@ -43,6 +43,7 @@ toolbarview > .top-bar headerbar:backdrop {
 }
 toolbarview > .top-bar.raised:not(:backdrop) { color: var(--headerbar-fg-color); }
 headerbar:backdrop > windowhandle { filter: none; }
+headerbar .title { font-size: 0.87em; }
 
 /* Boutons de fenêtre : carrés, en relief, à angles vifs. */
 windowcontrols { border-spacing: 4px; }

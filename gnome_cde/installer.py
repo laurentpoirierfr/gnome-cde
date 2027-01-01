@@ -9,12 +9,13 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from . import i18n
+from . import i18n, wallpaper
 from .build import MENU_UUID, PANEL_UUID, ROOT, THEME, UUID, build, find_palette
 from .i18n import _
 
 IFACE = "org.gnome.desktop.interface"
 BACKGROUND = "org.gnome.desktop.background"
+OWN = "own"  # fond choisi par l'utilisateur, que le thème laisse en place
 WINDOWS = "org.gnome.desktop.wm.preferences"
 SHELL = "org.gnome.shell"
 MAX_DELAY = 10000  # borne du schéma GNOME, en millisecondes
@@ -155,10 +156,31 @@ def is_dark():
     return _run("gsettings", "get", IFACE, "color-scheme") == "'prefer-dark'"
 
 
+def _shows_ours(paths):
+    """Vrai si le bureau affiche un fond du thème, et non une image personnelle."""
+    return any(paths["backgrounds"].as_uri() in _run("gsettings", "get", BACKGROUND, key)
+               for key in ("picture-uri", "picture-uri-dark"))
+
+
+def own_picture():
+    """Adresse de l'image personnelle : celle affichée, ou notée avant le thème."""
+    paths = _paths()
+    key = "picture-uri-dark" if is_dark() else "picture-uri"
+    value = _run("gsettings", "get", BACKGROUND, key)
+    if _shows_ours(paths):
+        noted = {(s, k): v for s, k, v in _read_state(paths)["settings"]}
+        value = noted.get((BACKGROUND, key), "''")
+    return ast.literal_eval(value)
+
+
 def current():
     """Choix installés ; palette None si le thème est absent."""
-    state = _read_state(_paths())
-    return {"palette": state.get("palette"), "panel": state.get("panel", False),
+    paths = _paths()
+    state = _read_state(paths)
+    backdrop = state.get("backdrop", "gradient")
+    if state.get("palette") and not _shows_ours(paths):
+        backdrop = OWN
+    return {"palette": state.get("palette"), "backdrop": backdrop, "panel": state.get("panel", False),
             "close_left": state.get("close_left", True), "menu": state.get("menu", False),
             "hover_focus": _run("gsettings", "get", WINDOWS, "focus-mode") != "'click'",
             "auto_raise": _run("gsettings", "get", WINDOWS, "auto-raise") == "true",
@@ -166,26 +188,32 @@ def current():
 
 
 def apply(palette, panel=False, dark=None, close_left=None,
-          hover_focus=None, auto_raise=None, menu=None, raise_delay=None):
+          hover_focus=None, auto_raise=None, menu=None, raise_delay=None, backdrop=None):
     """Installe une palette. `dark` règle aussi le mode du bureau, sauf None.
 
     `close_left` place le bouton fermer à gauche, `hover_focus` active la
     fenêtre sous le pointeur et `auto_raise` la fait passer devant après
     `raise_delay` millisecondes. `menu` installe le menu du fond à la place des
-    icônes de bureau. Pour tous ceux-là, None garde le choix en place.
+    icônes de bureau. `backdrop` est un motif de fond, ou OWN pour garder
+    l'image de l'utilisateur. Pour tous ceux-là, None garde le choix en place.
 
     Renvoie vrai si le Shell a tout pris en compte sans reconnexion.
     """
     if raise_delay is not None and not 0 <= raise_delay <= MAX_DELAY:
         raise ValueError(_("the delay must be between 0 and {max} ms").format(max=MAX_DELAY))
+    if backdrop is not None and backdrop not in (*wallpaper.PATTERNS, OWN):
+        raise ValueError(_("unknown backdrop: {name}").format(name=backdrop))
     paths = _paths()
     source = find_palette(palette)
+    ours = _shows_ours(paths)
+    if backdrop is None:
+        backdrop = current()["backdrop"]
     if close_left is None:
         close_left = current()["close_left"]
     if menu is None:
         menu = current()["menu"]
     with tempfile.TemporaryDirectory() as tmp:
-        out = build(source, Path(tmp) / "gnome-cde")
+        out = build(source, Path(tmp) / "gnome-cde", "gradient" if backdrop == OWN else backdrop)
         _install_gtk4(out / "gtk-4.0/gtk.css", paths["gtk4"])
         _replace_dir(out / "themes" / THEME, paths["theme"])
         _replace_dir(out / "themes" / f"{THEME}-dark", paths["theme_dark"])
@@ -204,9 +232,6 @@ def apply(palette, panel=False, dark=None, close_left=None,
         (IFACE, "cursor-theme"): THEME,
         (WINDOWS, "button-layout"):
             "close:minimize,maximize" if close_left else ":minimize,maximize,close",
-        (BACKGROUND, "picture-uri"): (paths["backgrounds"] / "light.svg").as_uri(),
-        (BACKGROUND, "picture-uri-dark"): (paths["backgrounds"] / "dark.svg").as_uri(),
-        (BACKGROUND, "picture-options"): "zoom",
     }
     if hover_focus is not None:
         wanted[WINDOWS, "focus-mode"] = "sloppy" if hover_focus else "click"
@@ -215,6 +240,16 @@ def apply(palette, panel=False, dark=None, close_left=None,
     if raise_delay is not None:
         wanted[WINDOWS, "auto-raise-delay"] = str(raise_delay)
     state = _read_state(paths)
+    if not ours:  # l'image affichée est celle de l'utilisateur : oublier l'ancienne
+        state["settings"] = [s for s in state["settings"] if s[0] != BACKGROUND]
+    if backdrop != OWN:
+        wanted |= {
+            (BACKGROUND, "picture-uri"): (paths["backgrounds"] / "light.svg").as_uri(),
+            (BACKGROUND, "picture-uri-dark"): (paths["backgrounds"] / "dark.svg").as_uri(),
+            (BACKGROUND, "picture-options"): "zoom",
+        }
+    elif ours:
+        wanted |= {(s, k): v for s, k, v in state["settings"] if s == BACKGROUND}
     # Ne noter que les réglages pas encore connus : les autres sont déjà les nôtres.
     known = {(s, k) for s, k, _ in state["settings"]}
     state["settings"] += [[s, k, _run("gsettings", "get", s, k)]
@@ -222,7 +257,7 @@ def apply(palette, panel=False, dark=None, close_left=None,
     _set_optional(state, PANEL_UUID, panel)
     _set_optional(state, MENU_UUID, menu)
     state |= {"palette": palette if source.parent == ROOT / "palettes" else str(source.resolve()),
-              "panel": panel, "close_left": close_left, "menu": menu}
+              "panel": panel, "close_left": close_left, "menu": menu, "backdrop": backdrop}
     paths["state"].parent.mkdir(parents=True, exist_ok=True)
     paths["state"].write_text(json.dumps(state, indent=2) + "\n")
 

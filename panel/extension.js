@@ -12,7 +12,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.js';
 
-import {appsByDrawer, appsMenu} from './drawers.js';
+import {appIcon, appsByDrawer, appsMenu} from './drawers.js';
 
 const ICON_SIZE = 36;
 const MAX_FAVORITES = 6;
@@ -260,7 +260,7 @@ class FrontPanel {
 
     _buildLauncher(app) {
         const box = new St.Widget({layout_manager: new Clutter.BinLayout()});
-        box.add_child(app.create_icon_texture(ICON_SIZE));
+        box.add_child(appIcon(app, ICON_SIZE));
         box.add_child(new St.Widget({
             style_class: 'cde-running',
             visible: app.state !== Shell.AppState.STOPPED,

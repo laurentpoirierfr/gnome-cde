@@ -280,6 +280,29 @@ def _mail(c):
                 + '<path d="M5 17a7 7 0 0 1 6-5h42a7 7 0 0 1 6 5L36 35a6.500 6.500 0 0 1-8 0z" fill="url(#color)"/>', c)
 
 
+def _disc(x, y, r, fill):
+    return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}"/>'
+
+
+def _music(c):
+    """L'enceinte à deux haut-parleurs."""
+    return _svg(_block(11, 4, 42, 56, "metal", 7)
+                + _disc(32, 17, 8, c["icon_metal_ink"]) + _disc(32, 17, 5.5, "url(#alt)")
+                + _disc(32, 17, 2, c["icon_metal_ink"])
+                + _disc(32, 41, 15, c["icon_metal_ink"]) + _disc(32, 41, 12, "url(#color)")
+                + _disc(32, 41, 5.5, c["icon_dark"]) + _disc(30.5, 39.5, 1.8, c["icon_light"])
+                + "".join(_disc(x, y, 1.5, c["icon_metal_ink"]) for x in (16.5, 47.5) for y in (9.5, 54.5)), c)
+
+
+def _store(c):
+    """Le sac de la logithèque et ses quatre applications."""
+    return _svg(_stroke('<path d="M22 24v-8a10 10 0 0 1 20 0v8"/>', c["icon_metal_ink"], 4)
+                + '<path d="M12 18h40a3 3 0 0 1 3 2.700L58 53a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6l3-32.300a3 3 0 0 1 3-2.700z" fill="url(#color)"/>'
+                + _stroke('<path d="M22 24v-3M42 24v-3"/>', c["icon_metal_ink"], 4)
+                + _rect(20, 30, 11, 10, c["icon_paper"], 2.5) + _rect(33, 30, 11, 10, c["icon_dark"], 2.5)
+                + _rect(20, 42, 11, 10, c["icon_dark"], 2.5) + _rect(33, 42, 11, 10, "url(#alt)", 2.5), c)
+
+
 # dessin -> noms demandés par les applications et noms génériques
 APPS = (
     (_style, "org.gnomecde.Style"),
@@ -294,6 +317,8 @@ APPS = (
     (_picture, "org.gnome.Loupe org.gnome.eog image-viewer"),
     (_document, "org.gnome.Papers org.gnome.Evince evince"),
     (_clock, "org.gnome.clocks preferences-system-time"),
+    (_music, "org.gnome.Rhythmbox3 rhythmbox"),
+    (_store, "org.gnome.Software system-software-install software-store"),
     (_mail, "org.gnome.Evolution org.gnome.Geary internet-mail"),
 )
 

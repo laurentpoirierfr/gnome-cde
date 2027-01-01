@@ -10,7 +10,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("GdkPixbuf", "2.0")
 from gi.repository import Adw, Gdk, GdkPixbuf, Gio, GLib, Gtk  # noqa: E402
 
-from . import installer, palette  # noqa: E402
+from . import installer, palette, wallpaper  # noqa: E402
 from .i18n import _  # noqa: E402
 from .build import gtk4_preview, palettes  # noqa: E402
 
@@ -40,7 +40,10 @@ def thumbnail(c):
 
 def texture(svg, scale=2):
     stream = Gio.MemoryInputStream.new_from_bytes(GLib.Bytes.new(svg.encode()))
-    pixbuf = GdkPixbuf.Pixbuf.new_from_stream_at_scale(stream, 200 * scale, 120 * scale, True, None)
+    return _texture(GdkPixbuf.Pixbuf.new_from_stream_at_scale(stream, 200 * scale, 120 * scale, True, None))
+
+
+def _texture(pixbuf):
     return Gdk.MemoryTexture.new(
         pixbuf.get_width(), pixbuf.get_height(),
         Gdk.MemoryFormat.R8G8B8A8 if pixbuf.get_has_alpha() else Gdk.MemoryFormat.R8G8B8,
@@ -68,6 +71,15 @@ class StyleWindow(Adw.ApplicationWindow):
                 self._add_palette(self._selected, Path(self._selected).stem, self._selected)
             else:
                 self._selected = "Broica"
+
+        self._backdrops = Gtk.FlowBox(homogeneous=True, min_children_per_line=3, max_children_per_line=3,
+                                      row_spacing=6, column_spacing=6, valign=Gtk.Align.START,
+                                      selection_mode=Gtk.SelectionMode.SINGLE)
+        self._backdrop_pictures = {
+            key: self._add_choice(self._backdrops, key, label) for key, label in (
+                ("gradient", _("Dither")), ("paver", _("Pavers")), ("lattice", _("Lattice")),
+                ("weave", _("Basketwork")), ("drops", _("Water Drops")), (installer.OWN, _("My Picture")))}
+        self._show_own_picture()
 
         self._mode = Adw.ToggleGroup(valign=Gtk.Align.CENTER)
         for name, label in (("light", _("Light")), ("dark", _("Dark"))):
@@ -98,7 +110,19 @@ class StyleWindow(Adw.ApplicationWindow):
         self._mode.connect("notify::active-name", lambda *_args: self._refresh())
         self._apply.connect("clicked", lambda _button: self._run(self._do_apply))
         self._select(self._selected)
+        self._backdrops.select_child(self._backdrop_pictures[installed["backdrop"]][1])
         self._refresh()
+
+    def _show_own_picture(self):
+        picture, child = self._backdrop_pictures[installer.OWN]
+        try:
+            path = Gio.File.new_for_uri(installer.own_picture()).get_path()
+            image = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, 400, 240, True)
+        except (GLib.Error, TypeError):  # aucune image, ou illisible : rien à garder
+            child.set_visible(False)
+            return
+        picture.set_content_fit(Gtk.ContentFit.COVER)
+        picture.set_paintable(_texture(image))
 
     def _sync_mouse(self, *_args):
         """Chaque réglage n'a de sens que si le précédent est actif."""
@@ -131,8 +155,11 @@ class StyleWindow(Adw.ApplicationWindow):
         mouse.add(self._hover)
         mouse.add(self._raise)
         mouse.add(self._delay)
+        backdrops = Adw.PreferencesGroup(title=_("Background"))
+        backdrops.add(self._backdrops)
         page.add(mouse)
         page.add(colors)
+        page.add(backdrops)
 
         menu = Gio.Menu()
         menu.append(_("Remove Theme…"), "win.remove")
@@ -151,6 +178,10 @@ class StyleWindow(Adw.ApplicationWindow):
 
     def _add_palette(self, key, label, path):
         colors = palette.load(path)
+        self._pictures[key] = (colors, *self._add_choice(self._flow, key, label))
+
+    def _add_choice(self, flow, key, label):
+        """Ajoute une vignette légendée ; renvoie son image et sa case."""
         picture = Gtk.Picture(content_fit=Gtk.ContentFit.CONTAIN, can_shrink=True,
                               width_request=150, height_request=96, overflow=Gtk.Overflow.HIDDEN,
                               css_classes=["card"])
@@ -160,8 +191,8 @@ class StyleWindow(Adw.ApplicationWindow):
         box.append(Gtk.Label(label=label, ellipsize=3))
         child = Gtk.FlowBoxChild(child=box, name=key)
         child.update_property([Gtk.AccessibleProperty.LABEL], [label])
-        self._flow.append(child)
-        self._pictures[key] = (colors, picture, child)
+        flow.append(child)
+        return picture, child
 
     def _select(self, key):
         self._flow.select_child(self._pictures[key][2])
@@ -178,6 +209,10 @@ class StyleWindow(Adw.ApplicationWindow):
             Adw.ColorScheme.FORCE_DARK if self.dark else Adw.ColorScheme.FORCE_LIGHT)
         for colors, picture, _child in self._pictures.values():
             picture.set_paintable(texture(thumbnail(palette.derive(colors, self.dark))))
+        colors = palette.derive(self._pictures[self._selected][0], self.dark)
+        for key in wallpaper.PATTERNS:
+            # Un extrait, sinon les motifs seraient trop fins pour se voir.
+            self._backdrop_pictures[key][0].set_paintable(texture(wallpaper.render(colors, key, 1200, 720)))
         self._provider.load_from_string(gtk4_preview(self._pictures[self._selected][0], self.dark))
 
     def _run(self, work):
@@ -202,7 +237,8 @@ class StyleWindow(Adw.ApplicationWindow):
     def _do_apply(self):
         choice = (self._selected, self._panel.get_active(), self.dark, self._close_left.get_active(),
                   self._hover.get_active(), self._raise.get_active(), self._menu.get_active(),
-                  round(self._delay.get_value()))
+                  round(self._delay.get_value()),
+                  self._backdrops.get_selected_children()[0].get_name())
 
         def task():
             if installer.apply(*choice):

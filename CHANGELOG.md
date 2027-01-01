@@ -3,6 +3,11 @@
 ## Unreleased
 
 - Style manager and `--raise-delay`: set the delay before a hovered window is raised.
+- Four new backgrounds redrawn from the CDE backdrops, and an option to keep your
+  own picture. A picture set in GNOME Settings is no longer replaced.
+- Smaller window titles.
+- New icons for Rhythmbox and, in the front panel and workspace menu, the Ubuntu
+  App Center.
 
 ## 0.1.0
 

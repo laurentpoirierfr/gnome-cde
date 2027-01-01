@@ -2,7 +2,7 @@ import argparse
 import subprocess
 import sys
 
-from . import __version__, installer
+from . import __version__, installer, wallpaper
 from .build import ROOT, build, find_palette, palettes
 from .i18n import _
 
@@ -18,7 +18,7 @@ def _build(args):
 def _install(args):
     live = installer.apply(args.palette, args.panel, close_left=args.close_left,
                            hover_focus=args.hover_focus, auto_raise=args.auto_raise, menu=args.menu,
-                           raise_delay=args.raise_delay)
+                           raise_delay=args.raise_delay, backdrop=args.backdrop)
     print(_("Palette applied. Restart running applications.") if live else
           _("Palette installed. Log out and back in."))
 
@@ -53,6 +53,8 @@ def main():
                                  help=_("add the front panel in place of Ubuntu Dock"))
             command.add_argument("--menu", action=argparse.BooleanOptionalAction,
                                  help=_("open the CDE menu by right-clicking the background, in place of desktop icons"))
+            command.add_argument("--backdrop", choices=(*wallpaper.PATTERNS, installer.OWN),
+                                 help=_("background pattern, or own to keep your picture"))
             command.add_argument("--close-left", action=argparse.BooleanOptionalAction,
                                  help=_("close button on the left; keeps the last choice by default"))
             command.add_argument("--hover-focus", action=argparse.BooleanOptionalAction,

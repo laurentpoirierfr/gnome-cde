@@ -240,6 +240,7 @@ async function shootStyle() {
     console.log(`shots: palette appliquée ${applied()}, ${Math.round((GLib.get_monotonic_time() - start) / 1000)} ms`);
     await wait(2000);
     const mouse = new Gio.Settings({schema_id: 'org.gnome.desktop.wm.preferences'});
+    console.log(`shots: fond ${JSON.parse(new TextDecoder().decode(state.load_contents(null)[1])).backdrop}`);
     console.log(`shots: délai ${mouse.get_int('auto-raise-delay')} ms, survol ${mouse.get_string('focus-mode')}`);
     await shoot('style-applique');
 }

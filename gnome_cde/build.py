@@ -53,7 +53,7 @@ def gtk4_preview(colors, dark):
         (ROOT / "templates/gtk4.css").read_text()))
 
 
-def build(palette_path, out):
+def build(palette_path, out, backdrop="gradient"):
     out = Path(out)
     shutil.rmtree(out, ignore_errors=True)
     colors = palette.load(palette_path)
@@ -72,8 +72,8 @@ def build(palette_path, out):
         f"themes/{THEME}/index.theme":
             f"[Desktop Entry]\nType=X-GNOME-Metatheme\nName={THEME}\n"
             f"[X-GNOME-Metatheme]\nGtkTheme={THEME}\n",
-        "backgrounds/light.svg": wallpaper.render(light),
-        "backgrounds/dark.svg": wallpaper.render(dark),
+        "backgrounds/light.svg": wallpaper.render(light, backdrop),
+        "backgrounds/dark.svg": wallpaper.render(dark, backdrop),
     }
     # GTK 3 : une application peut réclamer gtk-dark.css ; le thème « -dark »
     # sert au mode sombre du bureau, que GTK 3 ne suit pas de lui-même.

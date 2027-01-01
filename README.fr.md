@@ -49,6 +49,16 @@ Cadre coloré avec encoches aux coins, bouton fermer à gauche, réduire et agra
 gestionnaire de style, ou `install --no-close-left`, remet les trois boutons à
 droite ; ce choix est conservé d'une palette à l'autre.
 
+### Fond
+
+Cinq motifs aux couleurs de la palette, redessinés d'après ceux de CDE : `gradient`
+(par défaut), `paver`, `lattice`, `weave` et `drops`. Ils se choisissent dans le
+gestionnaire de style ou par `install --backdrop paver`. « Mon image »
+(`--backdrop own`) garde ton propre fond, et une image choisie ensuite dans les
+paramètres de GNOME est respectée.
+
+![Fonds](docs/fonds.png)
+
 ### Menu de l'espace de travail (optionnel)
 
 Un clic droit sur le fond, comme sous CDE, donne les applications par catégorie,

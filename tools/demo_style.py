@@ -1,4 +1,5 @@
 """Pilote le gestionnaire de style : choisit Delphinium en clair, boutons à droite, puis applique."""
+import os
 import sys
 from pathlib import Path
 
@@ -10,12 +11,15 @@ present = style.StyleWindow.present
 
 
 def scenario(window):
+    if height := os.environ.get("CDE_HEIGHT"):  # fenêtre assez haute pour tout montrer
+        window.set_default_size(760, int(height))
     present(window)
 
     def choose():
         window._select("Delphinium")
         window._mode.set_active_name("light")
         window._close_left.set_active(False)
+        window._backdrops.select_child(window._backdrop_pictures["paver"][1])
         window._delay.set_value(window._delay.get_value() + 100)
 
     GLib.timeout_add(4000, choose)

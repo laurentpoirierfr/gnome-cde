@@ -33,7 +33,7 @@ env -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_CACHE_HOME HOME="$home" XDG_RUNTI
     desktop-file-validate "$HOME/.local/share/applications/org.gnomecde.Style.desktop"
     # La copie installée se suffit, et sait changer le mode puis tout retirer.
     app="$HOME/.local/share/gnome-cde/app"
-    (cd "$app" && python3 -c "from gnome_cde import installer as i; i.apply(\"Alpine\", True, True); assert i.current() == dict(palette=\"Alpine\", panel=True, close_left=True, hover_focus=False, auto_raise=False, raise_delay=500, menu=False) and i.is_dark()")
+    (cd "$app" && python3 -c "from gnome_cde import installer as i; i.apply(\"Alpine\", True, True); assert i.current() == dict(palette=\"Alpine\", backdrop=\"gradient\", panel=True, close_left=True, hover_focus=False, auto_raise=False, raise_delay=500, menu=False) and i.is_dark()")
     cp "$ROOT/palettes/Golden.dp" "$HOME/perso.dp"
     layout() { gsettings get org.gnome.desktop.wm.preferences button-layout; }
     [[ "$(layout)" == *close:* ]]
@@ -54,6 +54,26 @@ env -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_CACHE_HOME HOME="$home" XDG_RUNTI
     "$app/gnome-cde" install Broica --no-menu
     [[ "$(disabled)" != *ding@rastersoft.com* ]]
     "$app/gnome-cde" install Broica --menu
+    # Fond : le motif tient, une image choisie ensuite est respectée, et own la ramène.
+    picture() { gsettings get org.gnome.desktop.background picture-uri; }
+    "$app/gnome-cde" install Broica --backdrop paver
+    cp "$HOME/.local/share/backgrounds/gnome-cde/light.svg" "$HOME/pave.svg"
+    "$app/gnome-cde" install Broica
+    cmp "$HOME/pave.svg" "$HOME/.local/share/backgrounds/gnome-cde/light.svg"
+    original=$(echo "$before" | sed -n "s/^org.gnome.desktop.background picture-uri //p")
+    "$app/gnome-cde" install Broica --backdrop own
+    [ "$(picture)" = "$original" ]
+    gsettings set org.gnome.desktop.background picture-uri "file:///moi.jpg"
+    gsettings set org.gnome.desktop.background picture-uri-dark "file:///moi.jpg"
+    "$app/gnome-cde" install Crimson
+    [[ "$(picture)" == *moi.jpg* ]]
+    "$app/gnome-cde" install Crimson --backdrop drops
+    [[ "$(picture)" == *gnome-cde/light.svg* ]]
+    "$app/gnome-cde" install Crimson --backdrop own
+    [[ "$(picture)" == *moi.jpg* ]]
+    gsettings set org.gnome.desktop.background picture-uri "$original"
+    gsettings set org.gnome.desktop.background picture-uri-dark "$(echo "$before" | sed -n "s/^org.gnome.desktop.background picture-uri-dark //p")"
+    "$app/gnome-cde" install Crimson --backdrop weave
     "$app/gnome-cde" uninstall
     diff <(echo "$before") <(state)
     [ -z "$(find "$HOME/.local/share" "$HOME/.config" -iname "*gnome*cde*")" ]
