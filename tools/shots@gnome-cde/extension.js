@@ -89,9 +89,23 @@ async function shootPanel(front) {
     console.log(`shots: uiGroup ${before} -> ${Main.uiGroup.get_n_children()}`);
 }
 
+// Le gestionnaire change la palette d'un Shell en marche (voir demo_style.py).
+async function shootStyle() {
+    Gio.Subprocess.new(['python3', `${GLib.getenv('CDE_TOOLS')}/demo_style.py`],
+        Gio.SubprocessFlags.NONE);
+    await wait(3500);
+    await shoot('style-avant');
+    await wait(2000);
+    await shoot('style-apercu');
+    await wait(4500);
+    await shoot('style-applique');
+}
+
 async function run() {
     await wait(1000);
     Main.overview.hide();
+    if (GLib.getenv('CDE_SCENE') === 'style')
+        return shootStyle();
     await launchDemos();
     await shoot('bureau');
 

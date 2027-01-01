@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Photographie le thème dans un GNOME Shell isolé et sans écran.
-# Usage : [CDE_PANEL=1] [CDE_SIZE=1600x900] tools/preview.sh [palette] [dark|light] [dossier de sortie]
+# Usage : [CDE_SCENE=style] [CDE_PANEL=1] [CDE_SIZE=1600x900] tools/preview.sh [palette] [dark|light] [dossier de sortie]
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)

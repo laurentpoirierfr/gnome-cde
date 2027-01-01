@@ -1,0 +1,24 @@
+"""Pilote le gestionnaire de style : choisit Delphinium en clair, puis applique."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from gnome_cde import style  # noqa: E402
+from gi.repository import GLib  # noqa: E402
+
+present = style.StyleWindow.present
+
+
+def scenario(window):
+    present(window)
+
+    def choose():
+        window._select("Delphinium")
+        window._mode.set_active_name("light")
+
+    GLib.timeout_add(4000, choose)
+    GLib.timeout_add(6000, lambda: window._apply.emit("clicked"))
+
+
+style.StyleWindow.present = scenario
+style.main()

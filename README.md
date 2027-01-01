@@ -6,6 +6,7 @@ les palettes CDE d'origine, en clair comme en sombre.
 
 ![Crimson, sombre](docs/crimson-sombre.png)
 ![Panneau frontal](docs/panneau.png)
+![Gestionnaire de style](docs/style.png)
 ![Broica, clair](docs/broica-clair.png)
 
 Testé sous GNOME 50 (Ubuntu 26.04, Wayland). Couvre GNOME Shell, Ubuntu Dock,
@@ -15,13 +16,16 @@ restent celles de Yaru). Python 3 suffit, sans dépendance.
 ## Utilisation
 
 ```bash
+./gnome-cde style              # gestionnaire de style, ensuite aussi dans le menu
 ./gnome-cde list               # palettes fournies
 ./gnome-cde install Crimson    # ou le chemin d'un fichier .dp
 ./gnome-cde install Crimson --panel   # avec le panneau frontal
 ./gnome-cde uninstall          # restaure les réglages d'avant l'installation
 ```
 
-Ferme puis rouvre la session après l'installation. Un `~/.config/gtk-4.0/gtk.css`
+La première installation demande de fermer puis rouvrir la session. Ensuite, le
+Shell change de palette à chaud ; seules les applications ouvertes sont à
+relancer. Un `~/.config/gtk-4.0/gtk.css`
 existant est mis de côté puis remis en place à la désinstallation.
 
 ### Panneau frontal (optionnel)
@@ -42,6 +46,8 @@ GTK 3 ne suit pas le passage clair/sombre à chaud (relancer `install`).
 | --- | --- |
 | `palettes/*.dp` | huit couleurs par palette, format CDE |
 | `gnome_cde/palette.py` | dérive toutes les couleurs (OKLCH, contraste 4,5:1) |
+| `gnome_cde/installer.py` | pose et retrait du thème |
+| `gnome_cde/style.py` | fenêtre du gestionnaire de style |
 | `templates/*.css` | styles du Shell, de GTK 4 et de GTK 3 |
 | `gnome_cde/wallpaper.py` | fonds d'écran SVG |
 | `gnome_cde/icons.py` | icônes SVG |
@@ -53,6 +59,7 @@ python3 -m unittest discover -s tests    # contraste de chaque palette, généra
 tests/cycle.sh                           # installation puis désinstallation, HOME jetable
 tools/preview.sh Crimson dark            # captures dans shots/, Shell isolé sans écran
 CDE_PANEL=1 tools/preview.sh             # idem avec le panneau frontal
+CDE_SCENE=style tools/preview.sh         # changement de palette à chaud
 ```
 
 ## Origine et licence

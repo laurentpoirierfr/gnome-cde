@@ -1,0 +1,193 @@
+"""Pose et retire le thème pour l'utilisateur courant."""
+
+import ast
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+from .build import PANEL_UUID, ROOT, THEME, UUID, build, find_palette
+
+IFACE = "org.gnome.desktop.interface"
+BACKGROUND = "org.gnome.desktop.background"
+SHELL = "org.gnome.shell"
+DOCK_UUID = "ubuntu-dock@ubuntu.com"
+APP_ID = "org.gnomecde.Style"
+PROGRAM = ("gnome-cde", "gnome_cde", "palettes", "templates", "extension", "panel")
+MARK = "/* gnome-cde */\n"
+
+
+def _paths():
+    data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+    config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    return {
+        "gtk4": config / "gtk-4.0/gtk.css",
+        "theme": data / "themes" / THEME,
+        "theme_dark": data / "themes" / f"{THEME}-dark",
+        "icons": data / "icons" / THEME,
+        "extension": data / "gnome-shell/extensions" / UUID,
+        "panel": data / "gnome-shell/extensions" / PANEL_UUID,
+        "backgrounds": data / "backgrounds" / THEME,
+        "app": data / "gnome-cde/app",
+        "launcher": data / "applications" / f"{APP_ID}.desktop",
+        "state": data / "gnome-cde/state.json",
+    }
+
+
+def _run(*command):
+    return subprocess.run(command, check=True, text=True, capture_output=True).stdout.strip()
+
+
+def _list_toggle(key, uuid, present):
+    """Ajoute ou retire une extension d'une liste de réglages ; dit si ça change.
+
+    On écrit les réglages plutôt que d'appeler `gnome-extensions enable` : le
+    Shell en cours ne découvre une nouvelle extension qu'à la reconnexion.
+    """
+    current = ast.literal_eval(_run("gsettings", "get", SHELL, key).removeprefix("@as "))
+    if (uuid in current) == present:
+        return False
+    wanted = [*current, uuid] if present else [u for u in current if u != uuid]
+    _run("gsettings", "set", SHELL, key, str(wanted))
+    return True
+
+
+def _set_panel(state, enabled):
+    """Le panneau frontal prend la place d'Ubuntu Dock, et la lui rend."""
+    _list_toggle("enabled-extensions", PANEL_UUID, enabled)
+    if enabled:
+        if _list_toggle("disabled-extensions", DOCK_UUID, True):
+            state["dock_disabled"] = True
+    elif state.pop("dock_disabled", False):
+        _list_toggle("disabled-extensions", DOCK_UUID, False)
+
+
+def _replace_dir(source, target):
+    shutil.rmtree(target, ignore_errors=True)
+    shutil.copytree(source, target)
+
+
+def _install_gtk4(source, target):
+    """Pose gtk.css ; un fichier qui n'est pas de nous est mis de côté une fois."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    backup = target.with_name("gtk.css.avant-gnome-cde")
+    if target.is_symlink() or target.exists():
+        if not (target.is_file() and target.read_text().startswith(MARK)):
+            if backup.is_symlink() or backup.exists():
+                raise ValueError(f"{backup} existe déjà : à déplacer avant d'installer")
+            target.rename(backup)
+    target.write_text(MARK + source.read_text())
+
+
+def _install_program(paths):
+    """Copie le programme, pour que l'entrée de menu survive au dépôt."""
+    if ROOT != paths["app"].resolve():
+        shutil.rmtree(paths["app"], ignore_errors=True)
+        for name in PROGRAM:
+            source, target = ROOT / name, paths["app"] / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if source.is_dir():
+                shutil.copytree(source, target, ignore=shutil.ignore_patterns("__pycache__"))
+            else:
+                shutil.copy2(source, target)
+    paths["launcher"].parent.mkdir(parents=True, exist_ok=True)
+    paths["launcher"].write_text(
+        "[Desktop Entry]\nType=Application\nName=Gestionnaire de style\n"
+        "Comment=Palette, mode clair ou sombre et panneau frontal\n"
+        f'Exec="{paths["app"] / "gnome-cde"}" style\nIcon={APP_ID}\n'
+        "Categories=Settings;DesktopSettings;\nKeywords=CDE;thème;palette;couleurs;\n")
+
+
+def _reload_shell(uuids):
+    """Fait relire leurs styles aux extensions actives ; faux si l'une d'elles
+    est encore inconnue du Shell, qui demande alors une reconnexion."""
+    for uuid in uuids:
+        if subprocess.run(("gnome-extensions", "info", uuid), capture_output=True).returncode:
+            return False
+    for action in ("disable", "enable"):
+        for uuid in uuids:
+            subprocess.run(("gnome-extensions", action, uuid), capture_output=True)
+    return True
+
+
+def _read_state(paths):
+    if paths["state"].exists():
+        return json.loads(paths["state"].read_text())
+    return {"settings": []}
+
+
+def is_dark():
+    return _run("gsettings", "get", IFACE, "color-scheme") == "'prefer-dark'"
+
+
+def current():
+    """Palette et panneau installés ; palette None si le thème est absent."""
+    state = _read_state(_paths())
+    return {"palette": state.get("palette"), "panel": state.get("panel", False)}
+
+
+def apply(palette, panel=False, dark=None):
+    """Installe une palette. `dark` règle aussi le mode du bureau, sauf None.
+
+    Renvoie vrai si le Shell a tout pris en compte sans reconnexion.
+    """
+    paths = _paths()
+    source = find_palette(palette)
+    with tempfile.TemporaryDirectory() as tmp:
+        out = build(source, Path(tmp) / "gnome-cde")
+        _install_gtk4(out / "gtk-4.0/gtk.css", paths["gtk4"])
+        _replace_dir(out / "themes" / THEME, paths["theme"])
+        _replace_dir(out / "themes" / f"{THEME}-dark", paths["theme_dark"])
+        _replace_dir(out / "icons" / THEME, paths["icons"])
+        _replace_dir(out / "extension", paths["extension"])
+        _replace_dir(out / "panel", paths["panel"])
+        _replace_dir(out / "backgrounds", paths["backgrounds"])
+    _install_program(paths)
+
+    wanted = {} if dark is None else {
+        (IFACE, "color-scheme"): "prefer-dark" if dark else "default"}
+    wanted |= {
+        (IFACE, "gtk-theme"): THEME + ("-dark" if (is_dark() if dark is None else dark) else ""),
+        (IFACE, "icon-theme"): THEME,
+        (BACKGROUND, "picture-uri"): (paths["backgrounds"] / "light.svg").as_uri(),
+        (BACKGROUND, "picture-uri-dark"): (paths["backgrounds"] / "dark.svg").as_uri(),
+        (BACKGROUND, "picture-options"): "zoom",
+    }
+    state = _read_state(paths)
+    # Ne noter que les réglages pas encore connus : les autres sont déjà les nôtres.
+    known = {(s, k) for s, k, _ in state["settings"]}
+    state["settings"] += [[s, k, _run("gsettings", "get", s, k)]
+                          for s, k in wanted if (s, k) not in known]
+    _set_panel(state, panel)
+    state |= {"palette": palette if source.parent == ROOT / "palettes" else str(source.resolve()),
+              "panel": panel}
+    paths["state"].parent.mkdir(parents=True, exist_ok=True)
+    paths["state"].write_text(json.dumps(state, indent=2) + "\n")
+
+    for (schema, key), value in wanted.items():
+        _run("gsettings", "set", schema, key, value)
+    _list_toggle("enabled-extensions", UUID, True)
+    return _reload_shell([UUID, PANEL_UUID] if panel else [UUID])
+
+
+def remove():
+    """Retire tout et remet les réglages notés par la première installation."""
+    paths = _paths()
+    _list_toggle("enabled-extensions", UUID, False)
+    if paths["state"].exists():
+        state = _read_state(paths)
+        _set_panel(state, False)
+        for schema, key, value in state["settings"]:
+            _run("gsettings", "set", schema, key, value)
+    gtk4 = paths["gtk4"]
+    if gtk4.is_file() and gtk4.read_text().startswith(MARK):
+        gtk4.unlink()
+        backup = gtk4.with_name("gtk.css.avant-gnome-cde")
+        if backup.is_symlink() or backup.exists():
+            backup.rename(gtk4)
+    for name in ("theme", "theme_dark", "icons", "extension", "panel", "backgrounds", "app"):
+        shutil.rmtree(paths[name], ignore_errors=True)
+    paths["launcher"].unlink(missing_ok=True)
+    shutil.rmtree(paths["state"].parent, ignore_errors=True)

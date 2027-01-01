@@ -8,7 +8,7 @@ INDEX = """[Icon Theme]
 Name={name}
 Comment=Icônes inspirées de CDE
 Inherits=Yaru,Adwaita,hicolor
-Directories=scalable/places,scalable/devices,scalable/ui
+Directories=scalable/places,scalable/devices,scalable/apps,scalable/ui
 
 [scalable/places]
 Context=Places
@@ -19,6 +19,13 @@ Type=Scalable
 
 [scalable/devices]
 Context=Devices
+Size=48
+MinSize=16
+MaxSize=512
+Type=Scalable
+
+[scalable/apps]
+Context=Applications
 Size=48
 MinSize=16
 MaxSize=512
@@ -145,6 +152,17 @@ def _disk(c, removable):
         _stroke('<path d="M31 49h15"/>', c["icon_metal_ink"]), c)
 
 
+def _style(c):
+    """Gestionnaire de style : quatre pastilles de palette sur une fenêtre."""
+    chips = "".join(
+        f'<rect x="{x}" y="{y}" width="17" height="13" rx="3" fill="{c[name]}"/>'
+        for x, y, name in ((13, 24, "icon_dark"), (34, 24, "ws2"), (13, 41, "ws3"), (34, 41, "ws1")))
+    return _svg(
+        _block(5, 6, 54, 52, "metal", 8) +
+        '<path d="M5 19v-5a8 8 0 0 1 8-8h38a8 8 0 0 1 8 8v5z" fill="url(#color)"/>'
+        f'<rect x="44" y="9.500" width="7" height="6" rx="1.500" fill="{c["icon_ink"]}"/>' + chips, c)
+
+
 def render(c):
     """Table chemin relatif -> contenu SVG."""
     places = {name: _folder(c, glyph) for name, glyph in FOLDERS.items()}
@@ -163,5 +181,6 @@ def render(c):
         f"scalable/ui/{n}-symbolic.svg":
             f'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#2e3436">{shape}</svg>\n'
         for n, shape in _WINDOW.items()}
-    return (controls | {f"scalable/places/{n}.svg": svg for n, svg in places.items()}
+    apps = {"scalable/apps/org.gnomecde.Style.svg": _style(c)}
+    return (controls | apps | {f"scalable/places/{n}.svg": svg for n, svg in places.items()}
             | {f"scalable/devices/{n}.svg": svg for n, svg in devices.items()})

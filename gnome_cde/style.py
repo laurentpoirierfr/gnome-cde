@@ -1,0 +1,224 @@
+"""Gestionnaire de style : choisir une palette, le mode et le panneau."""
+
+import threading
+from pathlib import Path
+
+import gi
+
+gi.require_version("Adw", "1")
+gi.require_version("Gtk", "4.0")
+gi.require_version("GdkPixbuf", "2.0")
+from gi.repository import Adw, Gdk, GdkPixbuf, Gio, GLib, Gtk  # noqa: E402
+
+from . import installer, palette  # noqa: E402
+from .build import gtk4_preview, palettes  # noqa: E402
+
+# Au-dessus du gtk.css de l'utilisateur, qui porte la palette déjà installée.
+PREVIEW_PRIORITY = Gtk.STYLE_PROVIDER_PRIORITY_USER + 1
+
+
+def thumbnail(c):
+    """Miniature SVG d'un bureau : deux fenêtres et le panneau frontal."""
+    def window(x, y, title, accent):
+        return (
+            f'<rect x="{x}" y="{y}" width="84" height="56" rx="5" fill="{c["window"]}" stroke="{c["border"]}"/>'
+            f'<path d="M{x} {y + 14}v-9a5 5 0 0 1 5-5h74a5 5 0 0 1 5 5v9z" fill="{title}"/>'
+            f'<rect x="{x + 8}" y="{y + 22}" width="44" height="4" rx="2" fill="{c["fg"]}"/>'
+            f'<rect x="{x + 8}" y="{y + 30}" width="58" height="4" rx="2" fill="{c["dim"]}"/>'
+            f'<rect x="{x + 8}" y="{y + 40}" width="26" height="10" rx="3" fill="{accent}"/>')
+    keys = "".join(f'<rect x="{78 + i * 12}" y="107" width="10" height="7" rx="1.500" fill="{c[f"ws{i + 1}"]}"/>'
+                   for i in range(4))
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="120" viewBox="0 0 200 120">'
+        f'<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="{c["wall_b"]}"/>'
+        f'<stop offset="1" stop-color="{c["wall_a"]}"/></linearGradient></defs>'
+        '<rect width="200" height="120" fill="url(#g)"/>'
+        + window(18, 14, c["title_backdrop"], c["raised"]) + window(92, 32, c["title"], c["accent"]) +
+        f'<path d="M36 120v-13a5 5 0 0 1 5-5h118a5 5 0 0 1 5 5v13z" fill="{c["panel"]}"/>{keys}</svg>')
+
+
+def texture(svg, scale=2):
+    stream = Gio.MemoryInputStream.new_from_bytes(GLib.Bytes.new(svg.encode()))
+    pixbuf = GdkPixbuf.Pixbuf.new_from_stream_at_scale(stream, 200 * scale, 120 * scale, True, None)
+    return Gdk.MemoryTexture.new(
+        pixbuf.get_width(), pixbuf.get_height(),
+        Gdk.MemoryFormat.R8G8B8A8 if pixbuf.get_has_alpha() else Gdk.MemoryFormat.R8G8B8,
+        pixbuf.read_pixel_bytes(), pixbuf.get_rowstride())
+
+
+class StyleWindow(Adw.ApplicationWindow):
+    def __init__(self, app):
+        super().__init__(application=app, title="Gestionnaire de style",
+                         default_width=760, default_height=760)
+        self._pictures = {}  # nom ou chemin de palette -> (couleurs, image)
+        self._provider = Gtk.CssProvider()
+        Gtk.StyleContext.add_provider_for_display(self.get_display(), self._provider, PREVIEW_PRIORITY)
+
+        installed = installer.current()
+        self._selected = installed["palette"] or "Broica"
+
+        self._flow = Gtk.FlowBox(homogeneous=True, min_children_per_line=3, max_children_per_line=3,
+                                 row_spacing=6, column_spacing=6, valign=Gtk.Align.START,
+                                 selection_mode=Gtk.SelectionMode.SINGLE)
+        for name, path in palettes().items():
+            self._add_palette(name, name, path)
+        if self._selected not in self._pictures:
+            if Path(self._selected).is_file():
+                self._add_palette(self._selected, Path(self._selected).stem, self._selected)
+            else:
+                self._selected = "Broica"
+
+        self._mode = Adw.ToggleGroup(valign=Gtk.Align.CENTER)
+        for name, label in (("light", "Clair"), ("dark", "Sombre")):
+            self._mode.add(Adw.Toggle(name=name, label=label))
+        self._mode.set_active_name("dark" if installer.is_dark() else "light")
+        self._panel = Adw.SwitchRow(title="Panneau frontal", active=installed["panel"],
+                                    subtitle="Lanceurs, espaces de travail et tiroirs, à la place d'Ubuntu Dock")
+        self._apply = Gtk.Button(label="Appliquer", css_classes=["suggested-action"])
+        self._build_layout()
+
+        # Brancher après coup : rien ne doit réagir à l'état initial.
+        self._flow.connect("selected-children-changed", self._on_selected)
+        self._mode.connect("notify::active-name", lambda *_: self._refresh())
+        self._apply.connect("clicked", lambda _: self._run(self._do_apply))
+        self._select(self._selected)
+        self._refresh()
+
+    @property
+    def dark(self):
+        return self._mode.get_active_name() == "dark"
+
+    def _build_layout(self):
+        page = Adw.PreferencesPage()
+        colors = Adw.PreferencesGroup(title="Palette", description="La fenêtre montre la palette choisie.")
+        load = Gtk.Button(valign=Gtk.Align.CENTER, css_classes=["flat"],
+                          child=Adw.ButtonContent(icon_name="document-open-symbolic", label="Ouvrir un fichier .dp"))
+        load.connect("clicked", self._on_open)
+        colors.set_header_suffix(load)
+        colors.add(self._flow)
+        desktop = Adw.PreferencesGroup(title="Bureau")
+        mode = Adw.ActionRow(title="Mode")
+        mode.add_suffix(self._mode)
+        desktop.add(mode)
+        desktop.add(self._panel)
+        page.add(desktop)
+        page.add(colors)
+
+        menu = Gio.Menu()
+        menu.append("Retirer le thème…", "win.remove")
+        action = Gio.SimpleAction(name="remove")
+        action.connect("activate", self._on_remove)
+        self.add_action(action)
+
+        header = Adw.HeaderBar()
+        header.pack_start(self._apply)
+        header.pack_end(Gtk.MenuButton(icon_name="open-menu-symbolic", menu_model=menu,
+                                       tooltip_text="Menu principal"))
+        self._toasts = Adw.ToastOverlay(child=page)
+        view = Adw.ToolbarView(content=self._toasts)
+        view.add_top_bar(header)
+        self.set_content(view)
+
+    def _add_palette(self, key, label, path):
+        colors = palette.load(path)
+        picture = Gtk.Picture(content_fit=Gtk.ContentFit.CONTAIN, can_shrink=True,
+                              width_request=120, overflow=Gtk.Overflow.HIDDEN,
+                              css_classes=["card"])
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6,
+                      margin_top=6, margin_bottom=6, margin_start=6, margin_end=6)
+        box.append(picture)
+        box.append(Gtk.Label(label=label, ellipsize=3))
+        child = Gtk.FlowBoxChild(child=box, name=key)
+        child.update_property([Gtk.AccessibleProperty.LABEL], [label])
+        self._flow.append(child)
+        self._pictures[key] = (colors, picture, child)
+
+    def _select(self, key):
+        self._flow.select_child(self._pictures[key][2])
+
+    def _on_selected(self, flow):
+        chosen = flow.get_selected_children()
+        if chosen:
+            self._selected = chosen[0].get_name()
+            self._refresh()
+
+    def _refresh(self):
+        """Redessine les miniatures et habille la fenêtre de la palette choisie."""
+        Adw.StyleManager.get_default().set_color_scheme(
+            Adw.ColorScheme.FORCE_DARK if self.dark else Adw.ColorScheme.FORCE_LIGHT)
+        for colors, picture, _ in self._pictures.values():
+            picture.set_paintable(texture(thumbnail(palette.derive(colors, self.dark))))
+        self._provider.load_from_string(gtk4_preview(self._pictures[self._selected][0], self.dark))
+
+    def _run(self, work):
+        """Exécute `work` hors du fil graphique ; son texte finit en notification."""
+        self._apply.set_sensitive(False)
+        task = work()
+
+        def done(message):
+            self._apply.set_sensitive(True)
+            self._toasts.add_toast(Adw.Toast(title=message, use_markup=False))
+            return GLib.SOURCE_REMOVE
+
+        def thread():
+            try:
+                message = task()
+            except Exception as error:  # noqa: BLE001 - tout échec doit se voir
+                message = f"Échec : {getattr(error, 'stderr', None) or error}"
+            GLib.idle_add(done, message)
+
+        threading.Thread(target=thread, daemon=True).start()
+
+    def _do_apply(self):
+        choice = (self._selected, self._panel.get_active(), self.dark)
+
+        def task():
+            if installer.apply(*choice):
+                return "Palette appliquée. Relance les applications ouvertes."
+            return "Palette installée. Ferme puis rouvre ta session."
+        return task
+
+    def _on_open(self, _button):
+        files = Gtk.FileFilter(name="Palettes CDE")
+        files.add_pattern("*.dp")
+        filters = Gio.ListStore.new(Gtk.FileFilter)
+        filters.append(files)
+        Gtk.FileDialog(title="Ouvrir une palette", filters=filters).open(self, None, self._on_opened)
+
+    def _on_opened(self, dialog, result):
+        try:
+            path = dialog.open_finish(result).get_path()
+        except GLib.Error:  # annulé
+            return
+        try:
+            if path not in self._pictures:
+                self._add_palette(path, Path(path).stem, path)
+        except (ValueError, OSError, UnicodeDecodeError) as error:
+            self._toasts.add_toast(Adw.Toast(title=str(error), use_markup=False))
+            return
+        self._refresh()
+        self._select(path)
+
+    def _on_remove(self, *_):
+        dialog = Adw.AlertDialog(
+            heading="Retirer le thème ?",
+            body="Les réglages d'avant l'installation seront rétablis et ce gestionnaire disparaîtra du menu.")
+        dialog.add_response("cancel", "Annuler")
+        dialog.add_response("remove", "Retirer")
+        dialog.set_response_appearance("remove", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.set_close_response("cancel")
+        dialog.connect("response::remove", lambda *_: self._run(self._do_remove))
+        dialog.present(self)
+
+    def _do_remove(self):
+        def task():
+            installer.remove()
+            return "Thème retiré. Ferme puis rouvre ta session."
+        return task
+
+
+def main():
+    GLib.set_prgname(installer.APP_ID)
+    app = Adw.Application(application_id=installer.APP_ID)
+    app.connect("activate", lambda a: (a.get_active_window() or StyleWindow(a)).present())
+    return app.run([])

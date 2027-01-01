@@ -28,8 +28,14 @@ env -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_CACHE_HOME HOME="$home" XDG_RUNTI
     [ "$(gsettings get org.gnome.shell enabled-extensions)" = "['\''autre@exemple'\'', '\''gnome-cde@theme'\'']" ]
     [ "$(state)" != "$before" ]
     "$ROOT/gnome-cde" install Crimson --panel
-    "$ROOT/gnome-cde" uninstall
+    desktop-file-validate "$HOME/.local/share/applications/org.gnomecde.Style.desktop"
+    # La copie installée se suffit, et sait changer le mode puis tout retirer.
+    app="$HOME/.local/share/gnome-cde/app"
+    (cd "$app" && python3 -c "from gnome_cde import installer as i; i.apply(\"Alpine\", True, True); assert i.current() == dict(palette=\"Alpine\", panel=True) and i.is_dark()")
+    cp "$ROOT/palettes/Golden.dp" "$HOME/perso.dp"
+    "$app/gnome-cde" install "$HOME/perso.dp"
+    "$app/gnome-cde" uninstall
     diff <(echo "$before") <(state)
-    [ -z "$(find "$HOME/.local/share" "$HOME/.config" -name "*gnome-cde*")" ]
+    [ -z "$(find "$HOME/.local/share" "$HOME/.config" -iname "*gnome*cde*")" ]
 '
 echo "cycle OK"

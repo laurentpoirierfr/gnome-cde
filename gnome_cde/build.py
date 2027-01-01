@@ -44,6 +44,13 @@ def outrank(css):
     return re.sub(r"^([^@\s{}/][^{}]*?)\s*\{", boost, css, flags=re.M)
 
 
+def gtk4_preview(colors, dark):
+    """CSS GTK 4 d'un seul mode, pour l'aperçu du gestionnaire de style."""
+    return "\n".join((
+        fill((ROOT / "templates/gtk4-vars.css").read_text(), palette.derive(colors, dark)),
+        (ROOT / "templates/gtk4.css").read_text()))
+
+
 def build(palette_path, out):
     out = Path(out)
     shutil.rmtree(out, ignore_errors=True)
