@@ -34,7 +34,7 @@ def content():
     buttons = Gtk.Box(spacing=8)
     for text, classes in (("Annuler", []), ("Appliquer", ["suggested-action"]),
                           ("Supprimer", ["destructive-action"]), ("À plat", ["flat"])):
-        buttons.append(Gtk.Button(label=text, css_classes=classes))
+        buttons.append(Gtk.Button(label=text, css_classes=["text-button", *classes]))
     buttons.append(Gtk.Button(label="Inactif", sensitive=False))
     column.append(buttons)
     checks = Gtk.Box(spacing=14)

@@ -102,7 +102,8 @@ class StyleWindow(Adw.ApplicationWindow):
         for row in (self._hover, self._raise):
             row.connect("notify::active", self._sync_mouse)
         self._sync_mouse()
-        self._apply = Gtk.Button(label=_("Apply"), css_classes=["suggested-action"])
+        self._apply = Gtk.Button(label=_("Apply"))
+        self._apply.add_css_class("suggested-action")  # css_classes effacerait text-button
         self._build_layout()
 
         # Brancher après coup : rien ne doit réagir à l'état initial.

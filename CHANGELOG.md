@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Smaller text buttons.
+
 ## 0.1.1
 
 First version tried on a real session (Ubuntu 26.04, GNOME 50, Wayland).

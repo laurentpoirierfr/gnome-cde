@@ -68,6 +68,21 @@ splitbutton,
 dropdown > button,
 .linked > button { border-radius: 5px; }
 button.pill, button.circular { border-radius: 6px; }
+/* Boutons à texte plus compacts ; ceux à icône seule gardent leur taille. */
+button.text-button:not(.pill), button.image-text-button:not(.pill),
+button.suggested-action:not(.pill):not(.image-button):not(.circular),
+button.destructive-action:not(.pill):not(.image-button):not(.circular) {
+  font-size: 0.87em;
+  min-height: 20px;
+  padding: 4px 12px;
+}
+/* La barre de titre étire ses boutons : une marge leur rend leur hauteur. */
+headerbar button.text-button, headerbar button.image-text-button,
+headerbar button.suggested-action:not(.image-button), headerbar button.destructive-action:not(.image-button) {
+  margin-top: 3px;
+  margin-bottom: 3px;
+}
+toggle-group > toggle { font-size: 0.87em; min-height: 20px; }
 
 /* Chaque conteneur règle l'aspect de ses boutons par ces variables héritées. */
 window, popover, .background {
