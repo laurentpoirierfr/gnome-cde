@@ -18,8 +18,9 @@ courantes, redessinées d'après celles de CDE. Les autres restent celles de Yar
 ![Icônes](docs/icones.png)
 ![Pointeurs](docs/pointeurs.png)
 
-**Projet jeune** : développé pour GNOME 50 (Ubuntu 26.04, Wayland) et testé
-jusqu'ici dans un Shell isolé. Les versions antérieures ne sont pas testées.
+**Projet jeune** : développé pour GNOME 50 (Ubuntu 26.04, Wayland) et essayé
+sur une seule machine. Les versions antérieures de GNOME, les écrans multiples et les
+fenêtres côte à côte ne sont pas testés.
 
 Python 3 suffit à la ligne de commande. Le gestionnaire de style demande aussi
 PyGObject, GTK 4 et libadwaita (`python3-gi`, `gir1.2-gtk-4.0` et

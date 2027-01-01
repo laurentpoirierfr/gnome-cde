@@ -18,8 +18,9 @@ from their CDE counterparts. All other icons come from Yaru.
 ![Icons](docs/icones.png)
 ![Pointers](docs/pointeurs.png)
 
-**Early days:** built for GNOME 50 (Ubuntu 26.04, Wayland) and so far tested in
-an isolated Shell. Earlier versions are untested.
+**Early days:** built for GNOME 50 (Ubuntu 26.04, Wayland) and tried on one
+machine so far. Earlier GNOME versions, multi-monitor setups and tiled windows are
+untested.
 
 The command line only needs Python 3. The style manager also needs PyGObject,
 GTK 4 and libadwaita (`python3-gi`, `gir1.2-gtk-4.0` and `gir1.2-adw-1` on

@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
+
+First version tried on a real session (Ubuntu 26.04, GNOME 50, Wayland).
 
 - Style manager and `--raise-delay`: set the delay before a hovered window is raised.
 - Four new backgrounds redrawn from the CDE backdrops, and an option to keep your
