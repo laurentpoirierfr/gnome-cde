@@ -82,8 +82,8 @@ the style manager, or `install --hover-focus --auto-raise`. Both are off by defa
 ### Front panel (optional)
 
 It replaces Ubuntu Dock, which comes back with `uninstall` or with an `install`
-without `--panel`. From left to right: clock (opens the calendar), your first six
-favourites and running applications, lock, workspaces, log out, then one drawer
+without `--panel`. From left to right: clock (opens the calendar), your pinned
+and running applications (those that do not fit go to a star drawer), lock, workspaces, log out, then one drawer
 per application category. Right-click a launcher for the application menu,
 middle-click for a new window. In the overview, it makes way for GNOME's own
 dock.

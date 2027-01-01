@@ -90,6 +90,7 @@ async function shootHover() {
 async function shootPanel(front) {
     console.log(`shots: panneau ${front.actor.width} px sur ${global.screen_width}, ` +
         `${front._launchers.get_n_children()} lanceurs`);
+    console.log(`shots: lanceurs ${front._launchers.get_children().map(b => b._app.get_id()).join(' ')}`);
     console.log(`shots: libellés ${[front._clock, ...front._drawers.get_children(), ...front._grid.get_children()]
         .map(b => b.accessible_name).join(' | ')}`);
     const click = button => button.emit('clicked', 1);

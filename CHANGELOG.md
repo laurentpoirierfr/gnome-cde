@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The front panel shows every pinned application, in order, as long as they fit on
+  the screen. It used to stop at six.
+
 ## 0.1.3
 
 - Text buttons, and every button in title bars, are now as tall as the window

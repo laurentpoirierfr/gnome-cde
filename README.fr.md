@@ -85,8 +85,8 @@ l'attente avant de passer devant, en millisecondes.
 ### Panneau frontal (optionnel)
 
 Il prend la place d'Ubuntu Dock, que `uninstall` ou un `install` sans `--panel`
-rétablit. De gauche à droite : horloge (ouvre le calendrier), six premiers
-favoris et applications ouvertes, verrouillage, espaces de travail,
+rétablit. De gauche à droite : horloge (ouvre le calendrier), applications épinglées
+et ouvertes (un tiroir « étoile » reçoit celles qui ne tiennent pas), verrouillage, espaces de travail,
 déconnexion, puis un tiroir par catégorie d'applications. Clic droit sur un
 lanceur : menu de l'application ; clic du milieu : nouvelle fenêtre. Dans la vue
 d'ensemble, il laisse la place au dock de GNOME.

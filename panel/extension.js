@@ -15,7 +15,6 @@ import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.j
 import {appIcon, appsByDrawer, appsMenu} from './drawers.js';
 
 const ICON_SIZE = 36;
-const MAX_FAVORITES = 6;
 const LAUNCHER_WIDTH = 49; // icône, marge intérieure et espacement de panel.css
 const SPARE_WIDTH = 110; // bords du panneau et tiroir supplémentaire éventuel
 const WORKSPACE_COLORS = 4;
@@ -232,7 +231,7 @@ class FrontPanel {
 
         const running = this._appSystem.get_running();
         const favorites = this._favorites.getFavorites();
-        const shown = favorites.slice(0, MAX_FAVORITES);
+        const shown = [...favorites];
         shown.push(...running.filter(app => !shown.includes(app)));
         // Trop large : on retire d'abord les favoris fermés, puis les dernières ouvertes.
         const limit = this._launcherLimit();
