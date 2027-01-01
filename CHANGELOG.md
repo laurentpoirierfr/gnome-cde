@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.4
 
 - The front panel shows every pinned application, in order, as long as they fit on
   the screen. It used to stop at six.

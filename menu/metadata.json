@@ -4,5 +4,5 @@
   "description": "The CDE workspace menu: right-click the desktop background to open applications.",
   "shell-version": ["48", "49", "50"],
   "gettext-domain": "gnome-cde",
-  "version-name": "0.1.3"
+  "version-name": "0.1.4"
 }

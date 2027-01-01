@@ -3,5 +3,5 @@
   "name": "GNOME CDE",
   "description": "A modern GNOME Shell style inspired by CDE/Motif.",
   "shell-version": ["48", "49", "50"],
-  "version-name": "0.1.3"
+  "version-name": "0.1.4"
 }
