@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.5
 
 - Window buttons redrawn after CDE: bevelled slabs carrying a small raised square
   (minimize) or a large one (maximize). Maximize stays pressed while the window is
@@ -12,6 +12,7 @@
 - `install` without a palette keeps the installed one, and the front panel is now
   remembered like every other choice: use `--no-panel` to remove it. New `--dark` and
   `--no-dark` options.
+- Uninstalling no longer replaces a wallpaper you chose after installing the theme.
 
 ## 0.1.4
 

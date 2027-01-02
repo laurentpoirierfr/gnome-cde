@@ -329,9 +329,15 @@ def remove():
         state = _read_state(paths)
         for uuid in REPLACES:
             _set_optional(state, uuid, False)
-        kept_font = _font(state) == SYSTEM  # changée depuis : ne pas y toucher
+        # Police ou image changées depuis par l'utilisateur : ne pas y toucher.
+        kept = {(IFACE, "font-name")} if _font(state) == SYSTEM else set()
+        ours = paths["backgrounds"].as_uri()
+        kept |= {(BACKGROUND, key) for key in ("picture-uri", "picture-uri-dark")
+                 if ours not in _run("gsettings", "get", BACKGROUND, key)}
+        if not _shows_ours(paths):
+            kept.add((BACKGROUND, "picture-options"))
         for schema, key, value in state["settings"]:
-            if kept_font and (schema, key) == (IFACE, "font-name"):
+            if (schema, key) in kept:
                 continue
             _run("gsettings", "set", schema, key, value)
     gtk4 = paths["gtk4"]

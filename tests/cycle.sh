@@ -85,7 +85,18 @@ env -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_CACHE_HOME HOME="$home" XDG_RUNTI
     [[ "$(picture)" == *moi.jpg* ]]
     gsettings set org.gnome.desktop.background picture-uri "$original"
     gsettings set org.gnome.desktop.background picture-uri-dark "$(echo "$before" | sed -n "s/^org.gnome.desktop.background picture-uri-dark //p")"
+    # Une image choisie pendant que le thème est posé survit à la désinstallation.
     "$app/gnome-cde" install Crimson --backdrop weave
+    gsettings set org.gnome.desktop.background picture-uri "file:///choisie.jpg"
+    gsettings set org.gnome.desktop.background picture-uri-dark "file:///choisie.jpg"
+    gsettings set org.gnome.desktop.background picture-options centered
+    "$ROOT/gnome-cde" uninstall
+    [[ "$(picture)" == *choisie.jpg* ]]
+    [[ "$(gsettings get org.gnome.desktop.background picture-options)" == *centered* ]]
+    for key in picture-uri picture-uri-dark picture-options; do
+        gsettings set org.gnome.desktop.background $key "$(echo "$before" | sed -n "s/^org.gnome.desktop.background $key //p")"
+    done
+    "$ROOT/gnome-cde" install Crimson --backdrop weave
     # Police : la taille tient, un choix fait ailleurs est respecté, et system la ramène.
     font() { gsettings get org.gnome.desktop.interface font-name; }
     setfont() { gsettings set org.gnome.desktop.interface font-name "$1"; }

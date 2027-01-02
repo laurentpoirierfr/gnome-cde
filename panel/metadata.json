@@ -4,5 +4,5 @@
   "description": "The CDE front panel: clock, launchers, workspaces and drawers.",
   "shell-version": ["48", "49", "50"],
   "gettext-domain": "gnome-cde",
-  "version-name": "0.1.4"
+  "version-name": "0.1.5"
 }
