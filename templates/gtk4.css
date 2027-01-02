@@ -80,7 +80,14 @@ windowcontrols > button:active > image,
 window.maximized windowcontrols > button.maximize > image {
   box-shadow: inset 1px 1px var(--cde-relief-shade), inset -1px -1px var(--cde-relief-light);
 }
-windowcontrols > button.close:hover > image { background-color: #b3261e; color: #ffffff; }
+/* À gauche, fermer prend la place du menu de fenêtre de CDE, et sa barre en relief. */
+windowcontrols.start > button.close > image {
+  -gtk-icon-filter: opacity(0);
+  background-image: linear-gradient(var(--cde-relief-light), var(--cde-relief-light)), linear-gradient(var(--cde-relief-light), var(--cde-relief-light)), linear-gradient(var(--cde-relief-shade), var(--cde-relief-shade)), linear-gradient(var(--cde-relief-shade), var(--cde-relief-shade));
+  background-size: 14px 1px, 1px 4px, 14px 1px, 1px 4px;
+  background-position: 5px 10px, 5px 10px, 5px 13px, 18px 10px;
+  background-repeat: no-repeat;
+}
 
 /* Boutons en relief, enfoncés quand ils sont actifs. */
 button,

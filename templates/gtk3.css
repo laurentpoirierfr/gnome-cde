@@ -90,7 +90,13 @@ headerbar button.titlebutton:hover, .titlebar button.titlebutton:hover { backgro
 headerbar button.titlebutton:active, .titlebar button.titlebutton:active, .maximized headerbar button.titlebutton.maximize {
   box-shadow: inset 1px 1px {{relief_shade}}, inset -1px -1px {{relief_light}};
 }
-headerbar button.titlebutton.close:hover, .titlebar button.titlebutton.close:hover { background: #b3261e; color: #ffffff; }
+headerbar .left button.titlebutton.close, .titlebar .left button.titlebutton.close {
+  background-image: linear-gradient({{relief_light}}, {{relief_light}}), linear-gradient({{relief_light}}, {{relief_light}}), linear-gradient({{relief_shade}}, {{relief_shade}}), linear-gradient({{relief_shade}}, {{relief_shade}});
+  background-size: 14px 1px, 1px 4px, 14px 1px, 1px 4px;
+  background-position: 5px 10px, 5px 10px, 5px 13px, 18px 10px;
+  background-repeat: no-repeat;
+}
+headerbar .left button.titlebutton.close image, .titlebar .left button.titlebutton.close image { color: transparent; -gtk-icon-shadow: none; }
 
 entry, spinbutton, entry:backdrop, spinbutton:backdrop {
   background: {{view}};

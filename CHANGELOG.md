@@ -5,6 +5,9 @@
 - Window buttons redrawn after CDE: bevelled slabs carrying a small raised square
   (minimize) or a large one (maximize). Maximize stays pressed while the window is
   maximized.
+- The close button no longer turns red, and new installations put it on the right.
+  On the left, it carries the raised bar of CDE's window menu button. Existing
+  installations keep their side.
 
 ## 0.1.4
 

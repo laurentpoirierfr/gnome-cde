@@ -74,8 +74,8 @@ async function shootHover() {
     const seat = Clutter.get_default_backend().get_default_seat();
     const pointer = seat.create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
     for (const [name, x, y] of [
-        ['survol-gtk4-fermer', 583, 118], ['survol-gtk4-agrandir', 1397, 118],
-        ['survol-gtk3-fermer', 110, 83], ['survol-gtk3-agrandir', 510, 83],
+        ['survol-gtk4-fermer', 1397, 118], ['survol-gtk4-agrandir', 1369, 118],
+        ['survol-gtk3-fermer', 510, 83], ['survol-gtk3-agrandir', 476, 83],
     ]) {
         pointer.notify_absolute_motion(GLib.get_monotonic_time(), x - 2, y);
         await wait(60);

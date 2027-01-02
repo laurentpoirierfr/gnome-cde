@@ -206,7 +206,7 @@ def current():
     if state.get("palette") and not _shows_ours(paths):
         backdrop = OWN
     return {"palette": state.get("palette"), "backdrop": backdrop, "panel": state.get("panel", False),
-            "close_left": state.get("close_left", True), "menu": state.get("menu", False),
+            "close_left": state.get("close_left", False), "menu": state.get("menu", False),
             "font": _font(state),
             "hover_focus": _run("gsettings", "get", WINDOWS, "focus-mode") != "'click'",
             "auto_raise": _run("gsettings", "get", WINDOWS, "auto-raise") == "true",
