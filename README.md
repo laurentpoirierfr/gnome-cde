@@ -81,6 +81,16 @@ Inter or Nimbus Sans if they are installed (on Ubuntu: `fonts-ibm-plex`,
 `fonts-inter`, `fonts-urw-base35`), and `install --font "IBM Plex Sans"` accepts any
 installed font. `--font system` brings yours back.
 
+### Terminal (optional)
+
+"Terminal Colors" in the style manager, or `install --terminal`, gives Ghostty and
+Ptyxis sixteen colours matched to the palette, on a dark background even when the
+desktop is light. Colours you set yourself in Ghostty's configuration still win. For
+Ghostty, the theme adds two lines at the end of that file; `--no-terminal` or
+`uninstall` removes them and gives Ptyxis profiles their previous palette back.
+
+![Ghostty](docs/terminal.png)
+
 ### Mouse
 
 Pointers take the palette's colours, hourglass included. As in CDE, windows can be

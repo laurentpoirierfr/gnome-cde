@@ -9,9 +9,10 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from . import i18n, wallpaper
+from . import i18n, terminal as terminals, wallpaper
 from .build import MENU_UUID, PANEL_UUID, ROOT, THEME, UUID, build, find_palette
 from .i18n import _
+from .palette import load
 
 IFACE = "org.gnome.desktop.interface"
 BACKGROUND = "org.gnome.desktop.background"
@@ -212,7 +213,7 @@ def current():
         backdrop = OWN
     return {"palette": state.get("palette"), "backdrop": backdrop, "panel": state.get("panel", False),
             "close_left": state.get("close_left", False), "menu": state.get("menu", False),
-            "font": _font(state),
+            "font": _font(state), "terminal": state.get("terminal", False),
             "hover_focus": _run("gsettings", "get", WINDOWS, "focus-mode") != "'click'",
             "auto_raise": _run("gsettings", "get", WINDOWS, "auto-raise") == "true",
             "raise_delay": int(_run("gsettings", "get", WINDOWS, "auto-raise-delay"))}
@@ -220,7 +221,7 @@ def current():
 
 def apply(palette, panel=None, dark=None, close_left=None,
           hover_focus=None, auto_raise=None, menu=None, raise_delay=None, backdrop=None,
-          font=None):
+          font=None, terminal=None):
     """Installe une palette. `dark` règle aussi le mode du bureau : None le garde,
     mais une première installation passe en clair. `panel` installe le panneau frontal.
 
@@ -229,7 +230,8 @@ def apply(palette, panel=None, dark=None, close_left=None,
     `raise_delay` millisecondes. `menu` installe le menu du fond à la place des
     icônes de bureau. `backdrop` est un motif de fond, ou OWN pour garder
     l'image de l'utilisateur. `font` est une famille de police installée, ou
-    SYSTEM pour garder celle de l'utilisateur. Pour tous ceux-là, None garde le choix en place.
+    SYSTEM pour garder celle de l'utilisateur. `terminal` donne les couleurs de
+    la palette à Ghostty et Ptyxis. Pour tous ceux-là, None garde le choix en place.
 
     Renvoie vrai si le Shell a tout pris en compte sans reconnexion.
     """
@@ -246,6 +248,8 @@ def apply(palette, panel=None, dark=None, close_left=None,
         dark = False
     if panel is None:
         panel = now["panel"]
+    if terminal is None:
+        terminal = now["terminal"]
     old_font = now["font"]
     if font is None:
         font = old_font
@@ -308,8 +312,14 @@ def apply(palette, panel=None, dark=None, close_left=None,
                           for s, k in wanted if (s, k) not in known]
     _set_optional(state, PANEL_UUID, panel)
     _set_optional(state, MENU_UUID, menu)
+    notes = state.setdefault("ptyxis", {})
+    if terminal:
+        terminals.install(load(source), notes, first=not now["terminal"])
+    elif now["terminal"]:
+        terminals.remove(notes)
     state |= {"palette": palette if source.parent == ROOT / "palettes" else str(source.resolve()),
-              "panel": panel, "close_left": close_left, "menu": menu, "backdrop": backdrop, "font": font}
+              "panel": panel, "close_left": close_left, "menu": menu, "backdrop": backdrop, "font": font,
+              "terminal": terminal}
     paths["state"].parent.mkdir(parents=True, exist_ok=True)
     paths["state"].write_text(json.dumps(state, indent=2) + "\n")
 
@@ -329,6 +339,8 @@ def remove():
         state = _read_state(paths)
         for uuid in REPLACES:
             _set_optional(state, uuid, False)
+        if state.get("terminal"):
+            terminals.remove(state["ptyxis"])
         # Police ou image changées depuis par l'utilisateur : ne pas y toucher.
         kept = {(IFACE, "font-name")} if _font(state) == SYSTEM else set()
         ours = paths["backgrounds"].as_uri()

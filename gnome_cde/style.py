@@ -11,7 +11,7 @@ gi.require_version("GdkPixbuf", "2.0")
 gi.require_version("Pango", "1.0")
 from gi.repository import Adw, Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango  # noqa: E402
 
-from . import installer, palette, wallpaper  # noqa: E402
+from . import installer, palette, terminal, wallpaper  # noqa: E402
 from .i18n import _  # noqa: E402
 from .build import gtk4_preview, palettes  # noqa: E402
 
@@ -105,6 +105,10 @@ class StyleWindow(Adw.ApplicationWindow):
             self._font.set_subtitle(_("For IBM Plex Sans, install the fonts-ibm-plex package"))
         if installed["font"] in self._fonts:
             self._font.set_selected(self._fonts.index(installed["font"]))
+        terminals = terminal.available()
+        self._terminal = Adw.SwitchRow(title=_("Terminal Colors"), active=installed["terminal"],
+                                       sensitive=bool(terminals) or installed["terminal"],
+                                       subtitle=_("Palette colors on a dark background, in Ghostty and Ptyxis"))
         self._hover = Adw.SwitchRow(title=_("Activate Windows on Hover"), active=installed["hover_focus"],
                                     subtitle=_("The window under the pointer gets the keyboard, without a click"))
         self._raise = Adw.SwitchRow(title=_("Raise on Hover"), active=installed["auto_raise"],
@@ -177,6 +181,7 @@ class StyleWindow(Adw.ApplicationWindow):
         desktop.add(self._menu)
         desktop.add(self._close_left)
         desktop.add(self._font)
+        desktop.add(self._terminal)
         page.add(desktop)
 
         mouse = Adw.PreferencesGroup(title=_("Mouse"))
@@ -266,7 +271,8 @@ class StyleWindow(Adw.ApplicationWindow):
         choice = (self._selected, self._panel.get_active(), self.dark, self._close_left.get_active(),
                   self._hover.get_active(), self._raise.get_active(), self._menu.get_active(),
                   round(self._delay.get_value()),
-                  self._backdrops.get_selected_children()[0].get_name(), self.font)
+                  self._backdrops.get_selected_children()[0].get_name(), self.font,
+                  self._terminal.get_active())
 
         def task():
             if installer.apply(*choice):

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- New "Terminal Colors" setting, and `install --terminal`: palette colours on a dark
+  background in Ghostty and Ptyxis. Open Ghostty windows change along with the desktop.
+- Window frames no longer cover the application's own background: Ptyxis palettes show
+  again, and so does the file list background in Files.
+
 ## 0.1.5
 
 - Window buttons redrawn after CDE: bevelled slabs carrying a small raised square

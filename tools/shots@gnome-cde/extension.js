@@ -47,8 +47,9 @@ async function launchDemos() {
 }
 
 // De vraies applications, dont les barres de titre sont plus chargées.
-async function shootApps() {
-    const apps = [['nautilus', '--new-window'], ['gnome-text-editor', '--new-window'],
+async function shootApps(scene = 'applis') {
+    const show = `${GLib.getenv('CDE_TOOLS')}/terminal_sheet.sh`;
+    const apps = scene === 'terminal' ? [['ghostty', '-e', show], ['ptyxis', '-s', '--', show]] : [['nautilus', '--new-window'], ['gnome-text-editor', '--new-window'],
         ['gnome-calculator'], ['gnome-control-center', 'mouse']];
     for (const argv of apps)
         Gio.Subprocess.new(argv, Gio.SubprocessFlags.NONE);
@@ -59,14 +60,15 @@ async function shootApps() {
     await wait(2000);
     for (const w of windows()) {
         const id = `${w.get_wm_class()}`.toLowerCase();
-        const at = ['nautilus', 'texteditor', 'calculator', 'settings'].findIndex(n => id.includes(n));
+        const at = ['nautilus', 'texteditor', 'calculator', 'settings', 'ghostty', 'ptyxis'].findIndex(n => id.includes(n));
         console.log(`shots: fenêtre ${id}`);
-        w.move_resize_frame(true, ...[[10, 40, 780, 400], [810, 40, 780, 400], [10, 450, 400, 440], [430, 450, 980, 440]][Math.max(at, 0)]);
+        w.move_resize_frame(true, ...[[10, 40, 780, 400], [810, 40, 780, 400], [10, 450, 400, 440], [430, 450, 980, 440],
+            [10, 40, 780, 500], [810, 40, 780, 500]][Math.max(at, 0)]);
         w.activate(global.get_current_time());
         await wait(300);
     }
     await wait(1000);
-    await shoot('applis');
+    await shoot(scene);
 }
 
 // Survol réel : un pointeur virtuel passe sur les boutons de fenêtre.
@@ -278,6 +280,8 @@ async function run() {
         return shootMenu();
     if (GLib.getenv('CDE_SCENE') === 'applis')
         return shootApps();
+    if (GLib.getenv('CDE_SCENE') === 'terminal')
+        return shootApps('terminal');
     await launchDemos();
     if (GLib.getenv('CDE_SCENE') === 'souris')
         return shootMouse();

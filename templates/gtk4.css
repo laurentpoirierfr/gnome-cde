@@ -1,25 +1,26 @@
 
 /* Cadre de fenêtre CDE : bord épais de la couleur du titre, avec une encoche à
-   chaque bout des côtés. Le fond normal, posé sur la seule zone de contenu,
-   cache le reste des traits. */
+   chaque bout des côtés. Seuls les quatre bords sont peints : le fond reste celui
+   de l'application, que les terminaux choisissent eux-mêmes. */
 window.csd:not(.maximized):not(.fullscreen):not(.tiled):not(.tiled-top):not(.tiled-bottom):not(.tiled-left):not(.tiled-right) {
   --cde-frame: var(--headerbar-bg-color);
+  --cde-notches-x: linear-gradient(to right,
+    transparent 32px, var(--cde-notch) 32px, var(--cde-notch) 33px,
+    var(--cde-light) 33px, var(--cde-light) 34px, transparent 34px,
+    transparent calc(100% - 34px), var(--cde-notch) calc(100% - 34px), var(--cde-notch) calc(100% - 33px),
+    var(--cde-light) calc(100% - 33px), var(--cde-light) calc(100% - 32px), transparent calc(100% - 32px));
+  --cde-notches-y: linear-gradient(to bottom,
+    transparent 32px, var(--cde-notch) 32px, var(--cde-notch) 33px,
+    var(--cde-light) 33px, var(--cde-light) 34px, transparent 34px,
+    transparent calc(100% - 34px), var(--cde-notch) calc(100% - 34px), var(--cde-notch) calc(100% - 33px),
+    var(--cde-light) calc(100% - 33px), var(--cde-light) calc(100% - 32px), transparent calc(100% - 32px));
   padding: 5px;
-  background-color: transparent;
   background-image:
-    image(var(--window-bg-color)),
-    linear-gradient(to right,
-      transparent 32px, var(--cde-notch) 32px, var(--cde-notch) 33px,
-      var(--cde-light) 33px, var(--cde-light) 34px, transparent 34px,
-      transparent calc(100% - 34px), var(--cde-notch) calc(100% - 34px), var(--cde-notch) calc(100% - 33px),
-      var(--cde-light) calc(100% - 33px), var(--cde-light) calc(100% - 32px), transparent calc(100% - 32px)),
-    linear-gradient(to bottom,
-      transparent 32px, var(--cde-notch) 32px, var(--cde-notch) 33px,
-      var(--cde-light) 33px, var(--cde-light) 34px, transparent 34px,
-      transparent calc(100% - 34px), var(--cde-notch) calc(100% - 34px), var(--cde-notch) calc(100% - 33px),
-      var(--cde-light) calc(100% - 33px), var(--cde-light) calc(100% - 32px), transparent calc(100% - 32px)),
-    image(var(--cde-frame));
-  background-clip: content-box, border-box, border-box, border-box;
+    var(--cde-notches-x), var(--cde-notches-x), var(--cde-notches-y), var(--cde-notches-y),
+    image(var(--cde-frame)), image(var(--cde-frame)), image(var(--cde-frame)), image(var(--cde-frame));
+  background-size: 100% 5px, 100% 5px, 5px 100%, 5px 100%, 100% 5px, 100% 5px, 5px 100%, 5px 100%;
+  background-position: top, bottom, left, right, top, bottom, left, right;
+  background-repeat: no-repeat;
   box-shadow:
     inset 1px 1px var(--cde-light), inset -1px -1px var(--cde-shade),
     0 0 0 1px var(--cde-notch), 0 4px 14px 2px rgba(0, 0, 0, 0.35);

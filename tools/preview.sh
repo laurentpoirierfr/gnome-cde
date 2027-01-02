@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Photographie le thème dans un GNOME Shell isolé et sans écran.
-# Usage : [CDE_INSTALL="options de plus"] [CDE_SCENE=style|souris|menu|applis] [CDE_PANEL=1] [CDE_SIZE=1600x900] tools/preview.sh [palette] [dark|light] [dossier de sortie]
+# Usage : [CDE_INSTALL="options de plus"] [CDE_SCENE=style|souris|menu|applis|terminal] [CDE_PANEL=1] [CDE_SIZE=1600x900] tools/preview.sh [palette] [dark|light] [dossier de sortie]
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -23,6 +23,7 @@ env -u WAYLAND_DISPLAY -u DISPLAY -u XDG_CONFIG_HOME -u XDG_DATA_HOME \
     HOME="$home" XDG_RUNTIME_DIR="$home/run" GNOME_CDE="$root/gnome-cde" \
     CDE_SHOTS="$shots" CDE_TOOLS="$root/tools" CDE_PALETTE="$palette" CDE_VARIANT="$variant" \
     timeout 90 dbus-run-session -- bash -ec '
+        gsettings set org.gnome.Ptyxis profile-uuids "[\"cde\"]" 2>/dev/null || true
         gsettings set org.gnome.desktop.interface color-scheme "prefer-$CDE_VARIANT"
         "$GNOME_CDE" install "$CDE_PALETTE" $([ "$CDE_VARIANT" = dark ] && echo --dark) \
             $([ -n "${CDE_PANEL:-}" ] || echo --no-panel) ${CDE_INSTALL:-}

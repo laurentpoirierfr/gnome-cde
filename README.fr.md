@@ -84,6 +84,17 @@ Sans, Inter ou Nimbus Sans si elles sont installées (sous Ubuntu : `fonts-ibm-p
 `fonts-inter`, `fonts-urw-base35`), et `install --font "IBM Plex Sans"` accepte toute
 police installée. `--font system` ramène la tienne.
 
+### Terminal (optionnel)
+
+« Couleurs du terminal » dans le gestionnaire de style, ou `install --terminal`, donne
+à Ghostty et Ptyxis seize couleurs accordées à la palette, sur un fond sombre même
+quand le bureau est en clair. Les couleurs que tu règles toi-même dans la configuration
+de Ghostty restent prioritaires. Pour Ghostty, le thème ajoute deux lignes à la fin de
+ce fichier ; `--no-terminal` ou `uninstall` les retire, et rend aux profils Ptyxis leur
+palette d'avant.
+
+![Ghostty](docs/terminal.png)
+
 ### Souris
 
 Les pointeurs prennent les couleurs de la palette, sablier compris. Comme sous

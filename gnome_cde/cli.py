@@ -19,7 +19,8 @@ def _install(args):
     live = installer.apply(args.palette or installer.current()["palette"] or installer.PALETTE, args.panel,
                            dark=args.dark, close_left=args.close_left,
                            hover_focus=args.hover_focus, auto_raise=args.auto_raise, menu=args.menu,
-                           raise_delay=args.raise_delay, backdrop=args.backdrop, font=args.font)
+                           raise_delay=args.raise_delay, backdrop=args.backdrop, font=args.font,
+                           terminal=args.terminal)
     print(_("Palette applied. Restart running applications.") if live else
           _("Palette installed. Log out and back in."))
 
@@ -61,6 +62,8 @@ def main():
                                  help=_("background pattern, or own to keep your picture"))
             command.add_argument("--font", metavar="NAME",
                                  help=_("installed interface font, or system to keep yours"))
+            command.add_argument("--terminal", action=argparse.BooleanOptionalAction,
+                                 help=_("palette colors in Ghostty and Ptyxis, on a dark background"))
             command.add_argument("--close-left", action=argparse.BooleanOptionalAction,
                                  help=_("close button on the left; keeps the last choice by default"))
             command.add_argument("--hover-focus", action=argparse.BooleanOptionalAction,

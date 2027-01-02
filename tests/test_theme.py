@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from gnome_cde import __version__, cursors, i18n, wallpaper
+from gnome_cde import __version__, cursors, i18n, terminal, wallpaper
 from gnome_cde.build import ROOT, build, palettes
 from gnome_cde.color import Color, contrast
 from gnome_cde.palette import derive, load
@@ -39,6 +39,16 @@ class ThemeTest(unittest.TestCase):
                     with self.subTest(palette=name, dark=dark, pair=(ink, background)):
                         ratio = contrast(Color.from_hex(colors[ink]), Color.from_hex(colors[background]))
                         self.assertGreaterEqual(ratio, 4.45)  # 4,5 à l'arrondi 8 bits près
+
+    def test_terminal_colors_are_readable(self):
+        for name, path in palettes().items():
+            c = terminal.colors(load(path))
+            background = Color.from_hex(c["background"])
+            inks = {"foreground": c["foreground"], **{i: v for i, v in enumerate(c["ansi"]) if i}}
+            for ink, value in inks.items():  # 0 est un fond, pas une encre
+                with self.subTest(palette=name, ink=ink):
+                    self.assertGreaterEqual(contrast(Color.from_hex(value), background), 4.45)
+            self.assertGreaterEqual(contrast(Color.from_hex(c["foreground"]), Color.from_hex(c["selection"])), 4.45)
 
     def test_build_leaves_no_placeholder(self):
         with tempfile.TemporaryDirectory() as tmp:

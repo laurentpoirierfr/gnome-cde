@@ -267,3 +267,12 @@ msgstr "Pour IBM Plex Sans, installe le paquet fonts-ibm-plex"
 
 msgid "dark or light mode; light on a first install"
 msgstr "mode sombre ou clair ; clair à la première installation"
+
+msgid "palette colors in Ghostty and Ptyxis, on a dark background"
+msgstr "couleurs de la palette dans Ghostty et Ptyxis, sur fond sombre"
+
+msgid "Terminal Colors"
+msgstr "Couleurs du terminal"
+
+msgid "Palette colors on a dark background, in Ghostty and Ptyxis"
+msgstr "Celles de la palette, sur fond sombre, dans Ghostty et Ptyxis"
