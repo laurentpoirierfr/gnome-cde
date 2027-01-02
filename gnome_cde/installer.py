@@ -17,7 +17,7 @@ IFACE = "org.gnome.desktop.interface"
 BACKGROUND = "org.gnome.desktop.background"
 # Apparence d'une première installation ; ensuite, chaque choix est conservé.
 PALETTE = "Delphinium"
-FIRST = {"backdrop": "paver", "panel": True, "close_left": True}
+FIRST = {"backdrop": "paver", "panel": True, "close_left": False}
 OWN = "own"  # fond choisi par l'utilisateur, que le thème laisse en place
 SYSTEM = "system"  # police choisie par l'utilisateur, que le thème laisse en place
 FONTS = ("IBM Plex Sans", "Inter", "Nimbus Sans")  # celles que propose le gestionnaire

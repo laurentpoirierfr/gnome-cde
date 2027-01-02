@@ -48,11 +48,10 @@ palettes live, and only running applications need a restart. An existing
 
 ### Windows
 
-Coloured frame with notched corners and bevelled buttons. As in CDE, minimize and
-maximize are on the right; on the left, close takes the place and the raised bar of
-CDE's window menu button, but closes on a single click. To get a cross on the right
-instead, turn off "Close Button on the Left" in the style manager or use
-`install --no-close-left`.
+Coloured frame with notched corners and bevelled buttons, on the right: minimize,
+maximize, close. Right-click the title bar for the window menu. "Close Button on the
+Left" in the style manager, or `install --close-left`, gives close the place and the
+raised bar of CDE's window menu button; **a single click on it closes the window**.
 
 ### Background
 

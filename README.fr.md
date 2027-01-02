@@ -48,11 +48,11 @@ relancer. Un `~/.config/gtk-4.0/gtk.css` existant est mis de côté puis remis e
 
 ### Fenêtres
 
-Cadre coloré avec encoches aux coins et boutons en relief. Comme sous CDE, réduire et
-agrandir sont à droite ; à gauche, fermer prend la place et la barre en relief du menu
-de fenêtre de CDE, mais ferme d'un simple clic. Pour une croix à droite, désactive
-« Bouton fermer à gauche » dans le gestionnaire de style, ou utilise
-`install --no-close-left`.
+Cadre coloré avec encoches aux coins et boutons en relief, à droite : réduire,
+agrandir, fermer. Un clic droit sur la barre de titre ouvre le menu de la fenêtre.
+« Bouton fermer à gauche » dans le gestionnaire de style, ou `install --close-left`,
+donne à fermer la place et la barre en relief du menu de fenêtre de CDE ; **un simple
+clic dessus ferme la fenêtre**.
 
 ### Fond
 

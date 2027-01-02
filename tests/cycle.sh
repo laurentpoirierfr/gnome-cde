@@ -25,8 +25,8 @@ env -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_CACHE_HOME HOME="$home" XDG_RUNTI
     gsettings set org.gnome.desktop.interface color-scheme prefer-dark
     before=$(state)
     "$ROOT/gnome-cde" install
-    python3 -c "import sys; sys.path.insert(0, \"$ROOT\"); from gnome_cde import installer as i; c = i.current(); assert (c[\"palette\"], c[\"backdrop\"], c[\"panel\"], c[\"close_left\"], c[\"menu\"], i.is_dark()) == (\"Delphinium\", \"paver\", True, True, False, False), c"
-    "$ROOT/gnome-cde" install Broica --no-panel --dark --no-close-left --backdrop gradient
+    python3 -c "import sys; sys.path.insert(0, \"$ROOT\"); from gnome_cde import installer as i; c = i.current(); assert (c[\"palette\"], c[\"backdrop\"], c[\"panel\"], c[\"close_left\"], c[\"menu\"], i.is_dark()) == (\"Delphinium\", \"paver\", True, False, False, False), c"
+    "$ROOT/gnome-cde" install Broica --no-panel --dark --backdrop gradient
     "$ROOT/gnome-cde" install
     [[ "$(cat "$HOME/.local/share/gnome-cde/state.json")" == *Broica* ]]
     [[ "$(gsettings get org.gnome.desktop.interface color-scheme)" == *prefer-dark* ]]

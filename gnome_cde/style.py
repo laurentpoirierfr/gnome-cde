@@ -94,7 +94,7 @@ class StyleWindow(Adw.ApplicationWindow):
         self._menu = Adw.SwitchRow(title=_("Workspace Menu"), active=installed["menu"],
                                    subtitle=_("Right-click the background for applications; hides desktop icons"))
         self._close_left = Adw.SwitchRow(title=_("Close Button on the Left"), active=installed["close_left"],
-                                         subtitle=_("CDE layout; otherwise all three buttons are on the right"))
+                                         subtitle=_("A raised bar, like CDE's menu button, but a click closes the window"))
         present = installer.installed_fonts()
         self._fonts = [installer.SYSTEM] + [f for f in installer.FONTS if f in present]
         if installed["font"] not in self._fonts and installed["font"] in present:

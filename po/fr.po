@@ -22,8 +22,8 @@ msgstr "Lanceurs, espaces de travail et tiroirs, à la place d'Ubuntu Dock"
 msgid "Close Button on the Left"
 msgstr "Bouton fermer à gauche"
 
-msgid "CDE layout; otherwise all three buttons are on the right"
-msgstr "Disposition de CDE ; sinon, les trois boutons sont à droite"
+msgid "A raised bar, like CDE's menu button, but a click closes the window"
+msgstr "Une barre en relief, comme le bouton de menu de CDE, mais un clic ferme la fenêtre"
 
 msgid "Apply"
 msgstr "Appliquer"
