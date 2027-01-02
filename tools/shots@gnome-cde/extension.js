@@ -145,6 +145,68 @@ async function shootDrag() {
         `glissement en cours ${!!front._dragged}`);
 }
 
+// Espaces nommés : clic droit, saisie au clavier, annulation, effacement.
+async function shootNames() {
+    const front = Main.extensionManager.lookup('gnome-cde-panel@theme').stateObj._panel;
+    const seat = Clutter.get_default_backend().get_default_seat();
+    const pointer = seat.create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+    const keyboard = seat.create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
+    const type = async keys => {
+        for (const key of keys) {
+            for (const state of [Clutter.KeyState.PRESSED, Clutter.KeyState.RELEASED])
+                keyboard.notify_keyval(GLib.get_monotonic_time(), key, state);
+            await wait(40);
+        }
+    };
+    const text = string => [...string].map(c => c.charCodeAt(0));
+    const click = async (index, button) => {
+        const b = front._grid.get_children()[index];
+        const [x, y] = b.get_transformed_position();
+        pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + b.width / 2, y + b.height / 2);
+        await wait(120);
+        for (const state of [Clutter.ButtonState.PRESSED, Clutter.ButtonState.RELEASED])
+            pointer.notify_button(GLib.get_monotonic_time(), button, state);
+        await wait(500);
+    };
+    const report = what => console.log(`shots: ${what} : ${front._grid.get_children()
+        .map(b => `${b.child.text}${b.checked ? '*' : ''}`).join(' | ')} ; réglage ` +
+        `${JSON.stringify(new Gio.Settings({schema_id: 'org.gnome.desktop.wm.preferences'}).get_strv('workspace-names'))}` +
+        ` ; panneau ${front.actor.width} px, ${front._launchers.get_n_children()} lanceurs`);
+    report('départ');
+    for (const [i, name] of ['Courrier', 'Web', 'Musique', 'Un nom vraiment trop long'].entries()) {
+        await click(i, Clutter.BUTTON_SECONDARY);
+        await type(text(name));
+        if (i === 2)
+            await shoot('renommer');
+        await type([Clutter.KEY_Return]);
+        await wait(400);
+        report(`nommé ${name}`);
+    }
+    await click(1, Clutter.BUTTON_PRIMARY);
+    report('clic gauche sur 2');
+    await click(0, Clutter.BUTTON_SECONDARY);
+    await type([...text('raté'), Clutter.KEY_Escape]);
+    await wait(400);
+    report('annulé');
+    await shoot('espaces');
+    await click(3, Clutter.BUTTON_SECONDARY);
+    await type([Clutter.KEY_BackSpace, Clutter.KEY_Return]);
+    await wait(400);
+    report('4 effacé');
+    pointer.notify_absolute_motion(GLib.get_monotonic_time(), 800, 300);
+    Main.openRunDialog();
+    await wait(700);
+    await shoot('commande');
+    await type([Clutter.KEY_Escape]);
+    await wait(400);
+    Main.overview.show();
+    await wait(1200);
+    await shoot('vue');
+    await type(text('cal'));
+    await wait(1200);
+    await shoot('recherche');
+}
+
 async function shootPanel(front) {
     console.log(`shots: panneau ${front.actor.width} px sur ${global.screen_width}, ` +
         `${front._launchers.get_n_children()} lanceurs`);
@@ -341,6 +403,8 @@ async function run() {
     await launchDemos();
     if (GLib.getenv('CDE_SCENE') === 'glisser')
         return shootDrag();
+    if (GLib.getenv('CDE_SCENE') === 'espaces')
+        return shootNames();
     if (GLib.getenv('CDE_SCENE') === 'souris')
         return shootMouse();
     await shoot('bureau');

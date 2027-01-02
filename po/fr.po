@@ -276,3 +276,6 @@ msgstr "Couleurs du terminal"
 
 msgid "Palette colors on a dark background, in Ghostty and Ptyxis"
 msgstr "Celles de la palette, sur fond sombre, dans Ghostty et Ptyxis"
+
+msgid "Workspace Name"
+msgstr "Nom de l'espace"

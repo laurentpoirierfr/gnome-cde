@@ -19,6 +19,7 @@ const ICON_SIZE = 36;
 const LAUNCHER_WIDTH = 49; // icône, marge intérieure et espacement de panel.css
 const SPARE_WIDTH = 110; // bords du panneau et tiroir supplémentaire éventuel
 const WORKSPACE_COLORS = 4;
+const MAX_NAME = 20; // caractères du nom d'un espace
 
 /** Le panneau frontal : une barre centrée, collée au bas de l'écran principal. */
 class FrontPanel {
@@ -29,6 +30,7 @@ class FrontPanel {
         this._tracker = Shell.WindowTracker.get_default();
         this._workspaces = global.workspace_manager;
         this._rebuildId = 0;
+        this._windowSettings = new Gio.Settings({schema_id: 'org.gnome.desktop.wm.preferences'});
 
         this.actor = new St.BoxLayout({name: 'cdePanel', reactive: true});
         this.actor.connect('destroy', () => this._release());
@@ -62,6 +64,11 @@ class FrontPanel {
             this._queueRebuild();
         });
         this._connect(this._workspaces, 'active-workspace-changed', () => this._syncActive());
+        // En différé : le changement vient souvent du menu d'un bouton à remplacer.
+        this._connect(this._windowSettings, 'changed::workspace-names', () => {
+            this._renamed = true;
+            this._queueRebuild();
+        });
         this._connect(this._appSystem, 'installed-changed', () => this._queueRebuild());
         this._connect(this._appSystem, 'app-state-changed', () => this._queueRebuild());
         this._connect(this._favorites, 'changed', () => this._queueRebuild());
@@ -197,13 +204,64 @@ class FrontPanel {
         const count = this._workspaces.n_workspaces;
         const columns = Math.max(2, Math.ceil(count / 2));
         for (let i = 0; i < count; i++) {
-            const button = this._button(_('Workspace %d').replace('%d', i + 1),
-                new St.Label({text: `${i + 1}`, x_align: Clutter.ActorAlign.CENTER}),
+            const name = this._workspaceName(i);
+            const title = _('Workspace %d').replace('%d', i + 1);
+            const button = this._button(name ? `${title} – ${name}` : title,
+                new St.Label({text: name || `${i + 1}`, x_align: Clutter.ActorAlign.CENTER}),
                 `cde-workspace cde-workspace-${i % WORKSPACE_COLORS + 1}`,
-                () => this._workspaces.get_workspace_by_index(i)?.activate(global.get_current_time()));
+                (mouse, source) => {
+                    if (mouse === Clutter.BUTTON_SECONDARY)
+                        this._openRename(source, i);
+                    else
+                        this._workspaces.get_workspace_by_index(i)?.activate(global.get_current_time());
+                });
             this._grid.layout_manager.attach(button, i % columns, Math.floor(i / columns), 1, 1);
         }
         this._syncActive();
+    }
+
+    /** Nom donné à un espace, dans le réglage standard de GNOME ; vide s'il n'en a pas. */
+    _workspaceName(index) {
+        return this._windowSettings.get_strv('workspace-names')[index]?.trim() ?? '';
+    }
+
+    _renameWorkspace(index, name) {
+        const names = this._windowSettings.get_strv('workspace-names');
+        while (names.length <= index)
+            names.push('');
+        names[index] = name.trim();
+        while (names.length && !names.at(-1))
+            names.pop();
+        this._windowSettings.set_strv('workspace-names', names);
+    }
+
+    /** Champ de saisie au-dessus du bouton : Entrée valide, Échap annule. */
+    _openRename(button, index) {
+        if (!button._menu) {
+            button._menu = this._attachMenu(button, new PopupMenu.PopupMenu(button, 0.5, St.Side.BOTTOM));
+            // L'état enfoncé désigne ici l'espace actif, et non le menu ouvert.
+            button._menu.connect('open-state-changed', () => this._syncActive());
+            const entry = new St.Entry({
+                style_class: 'cde-rename',
+                hint_text: _('Workspace Name'),
+                can_focus: true,
+                x_expand: true,
+            });
+            entry.clutter_text.max_length = MAX_NAME;
+            entry.clutter_text.connect('activate', () => {
+                button._menu.close();
+                this._renameWorkspace(index, entry.text);
+            });
+            const item = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false});
+            item.add_child(entry);
+            button._menu.addMenuItem(item);
+            button._menu._entry = entry;
+        }
+        const {_entry: entry} = button._menu;
+        entry.text = this._workspaceName(index);
+        button._menu.open();
+        entry.grab_key_focus();
+        entry.clutter_text.set_selection(0, -1);
     }
 
     _syncActive() {
@@ -233,6 +291,10 @@ class FrontPanel {
     }
 
     _rebuild() {
+        if (this._renamed) {
+            this._renamed = false;
+            this._syncWorkspaces();
+        }
         this._buildDrawers();
 
         const running = this._appSystem.get_running();

@@ -22,6 +22,7 @@ PAIRS = [
     ("title_backdrop_fg", "title_backdrop"), ("accent_fg", "accent"),
     ("panel_fg", "panel_well"), ("panel_fg", "panel_hover"),
     ("ws1_fg", "ws1"), ("ws2_fg", "ws2"), ("ws3_fg", "ws3"), ("ws4_fg", "ws4"),
+    ("overview_fg", "overview"), ("overview_fg", "overview_card"),
     ("accent_text", "window"), ("accent_text", "popover"),
 ]
 

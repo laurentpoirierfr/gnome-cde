@@ -8,11 +8,15 @@
 #panel .panel-button.clock-display { color: {{panel_fg}}; border-radius: 6px; }
 #panel .panel-button.clock-display .clock { border-radius: 6px; }
 #panel:overview { background-color: transparent; }
-#panel:overview .panel-button,
-#panel:overview .panel-button.clock-display { color: {{fg}}; }
 #panel .panel-button StIcon,
 #panel .panel-button .system-status-icon,
 #panel .panel-button .panel-status-indicators-box > .system-status-icon { color: {{panel_fg}}; }
+
+#panel:overview .panel-button,
+#panel:overview .panel-button.clock-display,
+#panel:overview .panel-button StIcon,
+#panel:overview .panel-button .system-status-icon,
+#panel:overview .panel-button .panel-status-indicators-box > .system-status-icon { color: {{overview_fg}}; }
 
 /* Espaces de travail : des touches, comme au centre du panneau frontal CDE. */
 #panel .panel-button#panelActivities .workspace-dot {
@@ -21,6 +25,7 @@
   min-height: 0.75em;
   background-color: {{accent_text}};
 }
+#panel:overview .panel-button#panelActivities .workspace-dot { background-color: {{overview_fg}}; }
 
 /* Menus et réglages rapides. */
 .popup-menu-content,
@@ -140,16 +145,22 @@
 .tile-preview { background-color: {{title}}; border: 2px solid {{accent}}; border-radius: 8px; opacity: 128; }
 
 /* Vue d'ensemble. */
-#overviewGroup { background-color: {{wall_b}}; }
-.search-entry {
+#overviewGroup { background-color: {{overview}}; }
+.search-section-content { background-color: {{overview_card}}; color: {{overview_fg}}; border-radius: 8px; }
+/* Champs de saisie : recherche, commande à exécuter, nom d'espace, dialogues. */
+StEntry, StEntry:hover, StEntry:focus,
+.search-entry, .search-entry:hover, .search-entry:focus {
   background-color: {{view}};
   color: {{fg}};
   border: 1px solid {{panel_edge}};
   border-radius: 7px;
   box-shadow: none;
 }
-.search-entry:focus { border-color: {{accent}}; }
-.search-entry StIcon, .search-entry StLabel.hint-text { color: {{dim}}; }
+StEntry:focus, .search-entry:focus {
+  border-color: {{accent}};
+  box-shadow: inset 0 0 0 1px {{accent}} !important;
+}
+StEntry StLabel.hint-text, .search-entry StIcon, .search-entry StLabel.hint-text { color: {{dim}}; }
 .workspace-background { border-radius: 10px; }
 .workspace-thumbnail-indicator { border: 2px solid {{accent}}; border-radius: 6px; }
 .window-caption { background-color: {{title}}; color: {{title_fg}}; border-radius: 5px; }
@@ -169,6 +180,8 @@
   border: 1px solid {{panel_edge}};
   border-radius: 10px;
 }
+/* Dock de la vue d'ensemble, quand Ubuntu Dock n'est pas là. */
+#overview #dash .dash-background { background-color: {{overview_card}}; border-color: {{overview_card}}; }
 #dashtodockContainer.extended #dash .dash-background,
 #dashtodockContainer.left.extended #dash .dash-background,
 #dashtodockContainer.right.extended #dash .dash-background,

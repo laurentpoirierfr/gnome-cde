@@ -79,6 +79,11 @@ def derive(colors, dark):
         t[f"{name}_fg"] = text_on(color)
         t[name] = _hold_text(color, t[f"{name}_fg"])
 
+    # Vue d'ensemble : toujours sombre, car le Shell y écrit en blanc dans les deux modes.
+    t["overview"] = front.with_(l=0.20, max_c=0.045)
+    t["overview_fg"] = text_on(t["overview"])
+    t["overview_card"] = front.with_(l=0.285, max_c=0.035)
+
     t["frame_edge"] = t["title"].with_(l=t["title"].l * 0.5)
 
     # Icônes : mêmes teintes dans les deux modes, lisibles sur clair et sombre.

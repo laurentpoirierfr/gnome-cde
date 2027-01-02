@@ -44,6 +44,8 @@
   background-color: {{panel}};
   box-shadow: inset 0 1px 0 0 {{light}};
 }
+.cde-workspace StLabel { max-width: 110px; }
+.cde-rename { width: 170px; }
 .cde-workspace-1:checked { background-color: {{ws1}}; color: {{ws1_fg}}; }
 .cde-workspace-2:checked { background-color: {{ws2}}; color: {{ws2_fg}}; }
 .cde-workspace-3:checked { background-color: {{ws3}}; color: {{ws3_fg}}; }

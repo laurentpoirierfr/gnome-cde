@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Named workspaces: right-click a workspace button in the front panel to name it.
+- The overview is dark again in light mode: application names were white on a light
+  background.
+- Text fields in the Shell take the palette's colours instead of Ubuntu's orange.
 - Drag launchers in the front panel to reorder pinned applications, or to pin a running
   one.
 - New "Terminal Colors" setting, and `install --terminal`: palette colours on a dark

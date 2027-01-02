@@ -110,7 +110,9 @@ rétablit. De gauche à droite : horloge (ouvre le calendrier), applications ép
 et ouvertes (un tiroir « étoile » reçoit celles qui ne tiennent pas), verrouillage, espaces de travail,
 déconnexion, puis un tiroir par catégorie d'applications. Clic droit sur un
 lanceur : menu de l'application ; clic du milieu : nouvelle fenêtre. Fais glisser un
-lanceur pour réordonner les applications épinglées, ou pour en épingler une ouverte. Dans la vue
+lanceur pour réordonner les applications épinglées, ou pour en épingler une ouverte.
+Clic droit sur un espace de travail pour le nommer ; un nom vide ramène son numéro. Les
+noms vont dans le réglage `workspace-names` de GNOME, selon la position de l'espace. Dans la vue
 d'ensemble, il laisse la place au dock de GNOME.
 
 ### Limites
