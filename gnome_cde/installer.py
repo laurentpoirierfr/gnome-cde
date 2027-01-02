@@ -15,6 +15,9 @@ from .i18n import _
 
 IFACE = "org.gnome.desktop.interface"
 BACKGROUND = "org.gnome.desktop.background"
+# Apparence d'une première installation ; ensuite, chaque choix est conservé.
+PALETTE = "Delphinium"
+FIRST = {"backdrop": "paver", "panel": True, "close_left": True}
 OWN = "own"  # fond choisi par l'utilisateur, que le thème laisse en place
 SYSTEM = "system"  # police choisie par l'utilisateur, que le thème laisse en place
 FONTS = ("IBM Plex Sans", "Inter", "Nimbus Sans")  # celles que propose le gestionnaire
@@ -199,9 +202,11 @@ def system_font():
 
 
 def current():
-    """Choix installés ; palette None si le thème est absent."""
+    """Choix installés ; palette None et apparence par défaut si le thème est absent."""
     paths = _paths()
     state = _read_state(paths)
+    if not state.get("palette"):
+        state = FIRST | state
     backdrop = state.get("backdrop", "gradient")
     if state.get("palette") and not _shows_ours(paths):
         backdrop = OWN
@@ -213,10 +218,11 @@ def current():
             "raise_delay": int(_run("gsettings", "get", WINDOWS, "auto-raise-delay"))}
 
 
-def apply(palette, panel=False, dark=None, close_left=None,
+def apply(palette, panel=None, dark=None, close_left=None,
           hover_focus=None, auto_raise=None, menu=None, raise_delay=None, backdrop=None,
           font=None):
-    """Installe une palette. `dark` règle aussi le mode du bureau, sauf None.
+    """Installe une palette. `dark` règle aussi le mode du bureau : None le garde,
+    mais une première installation passe en clair. `panel` installe le panneau frontal.
 
     `close_left` place le bouton fermer à gauche, `hover_focus` active la
     fenêtre sous le pointeur et `auto_raise` la fait passer devant après
@@ -235,16 +241,21 @@ def apply(palette, panel=False, dark=None, close_left=None,
         raise ValueError(_("font not installed: {name}").format(name=font))
     paths = _paths()
     source = find_palette(palette)
-    old_font = current()["font"]
+    now = current()
+    if dark is None and not now["palette"]:
+        dark = False
+    if panel is None:
+        panel = now["panel"]
+    old_font = now["font"]
     if font is None:
         font = old_font
     ours = _shows_ours(paths)
     if backdrop is None:
-        backdrop = current()["backdrop"]
+        backdrop = now["backdrop"]
     if close_left is None:
-        close_left = current()["close_left"]
+        close_left = now["close_left"]
     if menu is None:
-        menu = current()["menu"]
+        menu = now["menu"]
     with tempfile.TemporaryDirectory() as tmp:
         out = build(source, Path(tmp) / "gnome-cde", "gradient" if backdrop == OWN else backdrop)
         _install_gtk4(out / "gtk-4.0/gtk.css", paths["gtk4"])

@@ -5,9 +5,13 @@
 - Window buttons redrawn after CDE: bevelled slabs carrying a small raised square
   (minimize) or a large one (maximize). Maximize stays pressed while the window is
   maximized.
-- The close button no longer turns red, and new installations put it on the right.
-  On the left, it carries the raised bar of CDE's window menu button. Existing
-  installations keep their side.
+- The close button no longer turns red. On the left, it carries the raised bar of
+  CDE's window menu button.
+- New default look for first installs: Delphinium in light mode, pavers, front panel,
+  close button on the left. Existing installations keep their choices.
+- `install` without a palette keeps the installed one, and the front panel is now
+  remembered like every other choice: use `--no-panel` to remove it. New `--dark` and
+  `--no-dark` options.
 
 ## 0.1.4
 

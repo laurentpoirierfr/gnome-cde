@@ -21,11 +21,21 @@ env -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_CACHE_HOME HOME="$home" XDG_RUNTI
     }
     gsettings set org.gnome.shell enabled-extensions "[\"autre@exemple\"]"
     before=$(state)
-    "$ROOT/gnome-cde" install Broica
+    # Première installation : l apparence par défaut, puis des choix conservés.
+    gsettings set org.gnome.desktop.interface color-scheme prefer-dark
+    before=$(state)
+    "$ROOT/gnome-cde" install
+    python3 -c "import sys; sys.path.insert(0, \"$ROOT\"); from gnome_cde import installer as i; c = i.current(); assert (c[\"palette\"], c[\"backdrop\"], c[\"panel\"], c[\"close_left\"], c[\"menu\"], i.is_dark()) == (\"Delphinium\", \"paver\", True, True, False, False), c"
+    "$ROOT/gnome-cde" install Broica --no-panel --dark --no-close-left --backdrop gradient
+    "$ROOT/gnome-cde" install
+    [[ "$(cat "$HOME/.local/share/gnome-cde/state.json")" == *Broica* ]]
+    [[ "$(gsettings get org.gnome.desktop.interface color-scheme)" == *prefer-dark* ]]
     "$ROOT/gnome-cde" install Crimson --panel
     [[ "$(gsettings get org.gnome.shell enabled-extensions)" == *gnome-cde-panel@theme* ]]
     [[ "$(gsettings get org.gnome.shell disabled-extensions)" == *ubuntu-dock@ubuntu.com* ]]
     "$ROOT/gnome-cde" install Crimson
+    [[ "$(gsettings get org.gnome.shell disabled-extensions)" == *ubuntu-dock@ubuntu.com* ]]
+    "$ROOT/gnome-cde" install Crimson --no-panel
     [[ "$(gsettings get org.gnome.shell disabled-extensions)" != *ubuntu-dock@ubuntu.com* ]]
     [ "$(gsettings get org.gnome.shell enabled-extensions)" = "['\''autre@exemple'\'', '\''gnome-cde@theme'\'']" ]
     [ "$(state)" != "$before" ]

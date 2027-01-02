@@ -63,7 +63,7 @@ class StyleWindow(Adw.ApplicationWindow):
         Gtk.StyleContext.add_provider_for_display(self.get_display(), self._font_provider, PREVIEW_PRIORITY)
 
         installed = installer.current()
-        self._selected = installed["palette"] or "Broica"
+        self._selected = installed["palette"] or installer.PALETTE
 
         self._flow = Gtk.FlowBox(homogeneous=True, min_children_per_line=3, max_children_per_line=3,
                                  row_spacing=6, column_spacing=6, valign=Gtk.Align.START,
@@ -74,7 +74,7 @@ class StyleWindow(Adw.ApplicationWindow):
             if Path(self._selected).is_file():
                 self._add_palette(self._selected, Path(self._selected).stem, self._selected)
             else:
-                self._selected = "Broica"
+                self._selected = installer.PALETTE
 
         self._backdrops = Gtk.FlowBox(homogeneous=True, min_children_per_line=3, max_children_per_line=3,
                                       row_spacing=6, column_spacing=6, valign=Gtk.Align.START,
@@ -88,7 +88,7 @@ class StyleWindow(Adw.ApplicationWindow):
         self._mode = Adw.ToggleGroup(valign=Gtk.Align.CENTER)
         for name, label in (("light", _("Light")), ("dark", _("Dark"))):
             self._mode.add(Adw.Toggle(name=name, label=label))
-        self._mode.set_active_name("dark" if installer.is_dark() else "light")
+        self._mode.set_active_name("dark" if installed["palette"] and installer.is_dark() else "light")
         self._panel = Adw.SwitchRow(title=_("Front Panel"), active=installed["panel"],
                                     subtitle=_("Launchers, workspaces and drawers, in place of Ubuntu Dock"))
         self._menu = Adw.SwitchRow(title=_("Workspace Menu"), active=installed["menu"],

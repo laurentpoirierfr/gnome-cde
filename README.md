@@ -6,6 +6,7 @@ A modern GNOME theme inspired by CDE/Motif: coloured title bars that show which
 window is active, bevels reduced to a hairline, dithered wallpapers, and the
 original CDE palettes, in both light and dark.
 
+![Default look: Delphinium, light](docs/delphinium-clair.png)
 ![Crimson, dark](docs/crimson-sombre.png)
 ![Front panel](docs/panneau.png)
 ![Style manager](docs/style.png)
@@ -35,8 +36,9 @@ cd gnome-cde
 
 ./gnome-cde style              # style manager, also in the app menu once installed
 ./gnome-cde list               # bundled palettes
-./gnome-cde install Crimson    # or the path to a .dp file
-./gnome-cde install Crimson --panel   # with the front panel
+./gnome-cde install            # default look: Delphinium, light, with the front panel
+./gnome-cde install Crimson --dark    # another palette, or the path to a .dp file
+./gnome-cde install --no-panel        # keep Ubuntu Dock
 ./gnome-cde uninstall          # restore the settings you had before installing
 ```
 
@@ -46,17 +48,17 @@ palettes live, and only running applications need a restart. An existing
 
 ### Windows
 
-Coloured frame with notched corners, and bevelled buttons on the right: minimize,
-maximize, close. For the CDE look, turn on "Close Button on the Left" in the style
-manager or use `install --close-left`: close then takes the place and the raised bar
-of CDE's window menu button, but closes on a single click. The choice is kept when
-you change palettes.
+Coloured frame with notched corners and bevelled buttons. As in CDE, minimize and
+maximize are on the right; on the left, close takes the place and the raised bar of
+CDE's window menu button, but closes on a single click. To get a cross on the right
+instead, turn off "Close Button on the Left" in the style manager or use
+`install --no-close-left`.
 
 ### Background
 
-Five patterns in the palette's colours, redrawn from the CDE backdrops: `gradient`
-(default), `paver`, `lattice`, `weave` and `drops`. Pick one in the style manager or
-with `install --backdrop paver`. "My Picture" (`--backdrop own`) keeps your own
+Five patterns in the palette's colours, redrawn from the CDE backdrops: `paver`
+(default), `gradient`, `lattice`, `weave` and `drops`. Pick one in the style manager or
+with `install --backdrop weave`. "My Picture" (`--backdrop own`) keeps your own
 wallpaper, and a picture you set later in GNOME Settings is left alone.
 
 ![Backgrounds](docs/fonds.png)
@@ -87,10 +89,10 @@ activated by moving the pointer over them, and optionally raised: see "Mouse" in
 the style manager, or `install --hover-focus --auto-raise`. Both are off by default.
 `--raise-delay 800` sets how long to wait before raising, in milliseconds.
 
-### Front panel (optional)
+### Front panel
 
-It replaces Ubuntu Dock, which comes back with `uninstall` or with an `install`
-without `--panel`. From left to right: clock (opens the calendar), your pinned
+It replaces Ubuntu Dock, which comes back with `uninstall` or with
+`install --no-panel`. From left to right: clock (opens the calendar), your pinned
 and running applications (those that do not fit go to a star drawer), lock, workspaces, log out, then one drawer
 per application category. Right-click a launcher for the application menu,
 middle-click for a new window. In the overview, it makes way for GNOME's own

@@ -6,6 +6,7 @@ Un thème GNOME moderne inspiré de CDE/Motif : barres de titre colorées qui
 désignent la fenêtre active, relief réduit à un filet, fonds d'écran tramés, et
 les palettes CDE d'origine, en clair comme en sombre.
 
+![Apparence par défaut : Delphinium, clair](docs/delphinium-clair.png)
 ![Crimson, sombre](docs/crimson-sombre.png)
 ![Panneau frontal](docs/panneau.png)
 ![Gestionnaire de style](docs/style.png)
@@ -35,8 +36,9 @@ cd gnome-cde
 
 ./gnome-cde style              # gestionnaire de style, ensuite aussi dans le menu
 ./gnome-cde list               # palettes fournies
-./gnome-cde install Crimson    # ou le chemin d'un fichier .dp
-./gnome-cde install Crimson --panel   # avec le panneau frontal
+./gnome-cde install            # apparence par défaut : Delphinium, clair, avec le panneau
+./gnome-cde install Crimson --dark    # une autre palette, ou le chemin d'un fichier .dp
+./gnome-cde install --no-panel        # garder Ubuntu Dock
 ./gnome-cde uninstall          # restaure les réglages d'avant l'installation
 ```
 
@@ -46,17 +48,17 @@ relancer. Un `~/.config/gtk-4.0/gtk.css` existant est mis de côté puis remis e
 
 ### Fenêtres
 
-Cadre coloré avec encoches aux coins, et boutons en relief à droite : réduire,
-agrandir, fermer. Pour l'allure de CDE, active « Bouton fermer à gauche » dans le
-gestionnaire de style, ou utilise `install --close-left` : fermer prend alors la
-place et la barre en relief du menu de fenêtre de CDE, mais ferme d'un simple clic.
-Le choix est conservé quand tu changes de palette.
+Cadre coloré avec encoches aux coins et boutons en relief. Comme sous CDE, réduire et
+agrandir sont à droite ; à gauche, fermer prend la place et la barre en relief du menu
+de fenêtre de CDE, mais ferme d'un simple clic. Pour une croix à droite, désactive
+« Bouton fermer à gauche » dans le gestionnaire de style, ou utilise
+`install --no-close-left`.
 
 ### Fond
 
-Cinq motifs aux couleurs de la palette, redessinés d'après ceux de CDE : `gradient`
-(par défaut), `paver`, `lattice`, `weave` et `drops`. Ils se choisissent dans le
-gestionnaire de style ou par `install --backdrop paver`. « Mon image »
+Cinq motifs aux couleurs de la palette, redessinés d'après ceux de CDE : `paver`
+(par défaut), `gradient`, `lattice`, `weave` et `drops`. Ils se choisissent dans le
+gestionnaire de style ou par `install --backdrop weave`. « Mon image »
 (`--backdrop own`) garde ton propre fond, et une image choisie ensuite dans les
 paramètres de GNOME est respectée.
 
@@ -90,9 +92,9 @@ groupe « Souris » du gestionnaire de style, ou `install --hover-focus
 --auto-raise`. Les deux sont désactivés par défaut. `--raise-delay 800` règle
 l'attente avant de passer devant, en millisecondes.
 
-### Panneau frontal (optionnel)
+### Panneau frontal
 
-Il prend la place d'Ubuntu Dock, que `uninstall` ou un `install` sans `--panel`
+Il prend la place d'Ubuntu Dock, que `uninstall` ou `install --no-panel`
 rétablit. De gauche à droite : horloge (ouvre le calendrier), applications épinglées
 et ouvertes (un tiroir « étoile » reçoit celles qui ne tiennent pas), verrouillage, espaces de travail,
 déconnexion, puis un tiroir par catégorie d'applications. Clic droit sur un

@@ -100,8 +100,8 @@ msgstr "retire le thème"
 msgid "generate build/"
 msgstr "génère build/"
 
-msgid "name or .dp file"
-msgstr "nom ou fichier .dp"
+msgid "name or .dp file; the installed one by default, or else Delphinium"
+msgstr "nom ou fichier .dp ; par défaut celle installée, sinon Delphinium"
 
 msgid "add the front panel in place of Ubuntu Dock"
 msgstr "ajoute le panneau frontal à la place d'Ubuntu Dock"
@@ -264,3 +264,6 @@ msgstr "Police du système"
 
 msgid "For IBM Plex Sans, install the fonts-ibm-plex package"
 msgstr "Pour IBM Plex Sans, installe le paquet fonts-ibm-plex"
+
+msgid "dark or light mode; light on a first install"
+msgstr "mode sombre ou clair ; clair à la première installation"

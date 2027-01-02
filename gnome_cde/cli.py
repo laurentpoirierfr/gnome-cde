@@ -12,11 +12,12 @@ def _list(_args):
 
 
 def _build(args):
-    print(build(find_palette(args.palette), ROOT / "build"))
+    print(build(find_palette(args.palette or installer.PALETTE), ROOT / "build"))
 
 
 def _install(args):
-    live = installer.apply(args.palette, args.panel, close_left=args.close_left,
+    live = installer.apply(args.palette or installer.current()["palette"] or installer.PALETTE, args.panel,
+                           dark=args.dark, close_left=args.close_left,
                            hover_focus=args.hover_focus, auto_raise=args.auto_raise, menu=args.menu,
                            raise_delay=args.raise_delay, backdrop=args.backdrop, font=args.font)
     print(_("Palette applied. Restart running applications.") if live else
@@ -47,10 +48,13 @@ def main():
         command = sub.add_parser(name, help=text)
         command.set_defaults(run=run)
         if name in ("install", "build"):
-            command.add_argument("palette", nargs="?", default="Broica", help=_("name or .dp file"))
+            command.add_argument("palette", nargs="?",
+                                 help=_("name or .dp file; the installed one by default, or else Delphinium"))
         if name == "install":
-            command.add_argument("--panel", action="store_true",
+            command.add_argument("--panel", action=argparse.BooleanOptionalAction,
                                  help=_("add the front panel in place of Ubuntu Dock"))
+            command.add_argument("--dark", action=argparse.BooleanOptionalAction,
+                                 help=_("dark or light mode; light on a first install"))
             command.add_argument("--menu", action=argparse.BooleanOptionalAction,
                                  help=_("open the CDE menu by right-clicking the background, in place of desktop icons"))
             command.add_argument("--backdrop", choices=(*wallpaper.PATTERNS, installer.OWN),
