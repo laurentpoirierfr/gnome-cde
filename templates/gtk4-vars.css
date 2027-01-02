@@ -39,5 +39,7 @@
   --cde-notch: rgba(0, 0, 0, 0.45);
   --cde-edge: {{border}};
   --cde-bevel: inset 0 1px {{light}}, inset 0 -1px {{shade}};
+  --cde-relief-light: {{relief_light}};
+  --cde-relief-shade: {{relief_shade}};
   --cde-sunken: inset 0 1px {{shade}}, inset 0 -1px {{light}};
 }

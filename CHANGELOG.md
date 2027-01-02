@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Window buttons redrawn after CDE: bevelled slabs carrying a small raised square
+  (minimize) or a large one (maximize). Maximize stays pressed while the window is
+  maximized.
+
 ## 0.1.4
 
 - The front panel shows every pinned application, in order, as long as they fit on

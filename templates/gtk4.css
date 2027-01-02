@@ -45,7 +45,9 @@ toolbarview > .top-bar.raised:not(:backdrop) { color: var(--headerbar-fg-color);
 headerbar:backdrop > windowhandle { filter: none; }
 headerbar .title { font-size: 0.87em; }
 
-/* Boutons de fenêtre : carrés, en relief, à angles vifs. */
+/* Boutons de fenêtre de CDE : une dalle biseautée qui porte un petit carré en
+   relief (réduire) ou un grand (agrandir). Le carré est peint en quatre filets,
+   deux clairs et deux sombres ; l'icône symbolique, d'une seule teinte, est masquée. */
 windowcontrols { border-spacing: 4px; }
 windowcontrols > button { min-width: 24px; min-height: 24px; padding: 0; margin: 0; }
 windowcontrols > button > image,
@@ -53,12 +55,31 @@ windowcontrols > button.close > image {
   min-width: 24px;
   min-height: 24px;
   padding: 0;
-  border-radius: 2px;
+  border-radius: 1px;
   background-color: color-mix(in srgb, currentColor 10%, transparent);
-  box-shadow: var(--cde-bevel);
+  box-shadow: inset 1px 1px var(--cde-relief-light), inset -1px -1px var(--cde-relief-shade);
 }
+windowcontrols > button.minimize > image, windowcontrols > button.maximize > image {
+  -gtk-icon-filter: opacity(0);
+}
+windowcontrols > button.minimize > image {
+  background-image: linear-gradient(var(--cde-relief-light), var(--cde-relief-light)), linear-gradient(var(--cde-relief-light), var(--cde-relief-light)), linear-gradient(var(--cde-relief-shade), var(--cde-relief-shade)), linear-gradient(var(--cde-relief-shade), var(--cde-relief-shade));
+  background-size: 6px 1px, 1px 6px, 6px 1px, 1px 6px;
+  background-position: 9px 9px, 9px 9px, 9px 14px, 14px 9px;
+  background-repeat: no-repeat;
+}
+windowcontrols > button.maximize > image {
+  background-image: linear-gradient(var(--cde-relief-light), var(--cde-relief-light)), linear-gradient(var(--cde-relief-light), var(--cde-relief-light)), linear-gradient(var(--cde-relief-shade), var(--cde-relief-shade)), linear-gradient(var(--cde-relief-shade), var(--cde-relief-shade));
+  background-size: 14px 1px, 1px 14px, 14px 1px, 1px 14px;
+  background-position: 5px 5px, 5px 5px, 5px 18px, 18px 5px;
+  background-repeat: no-repeat;
+}
+windowcontrols > button.close > image { -gtk-icon-shadow: -1px -1px var(--cde-relief-light), 1px 1px var(--cde-relief-shade); }
 windowcontrols > button:hover > image { background-color: color-mix(in srgb, currentColor 25%, transparent); }
-windowcontrols > button:active > image { box-shadow: var(--cde-sunken); }
+windowcontrols > button:active > image,
+window.maximized windowcontrols > button.maximize > image {
+  box-shadow: inset 1px 1px var(--cde-relief-shade), inset -1px -1px var(--cde-relief-light);
+}
 windowcontrols > button.close:hover > image { background-color: #b3261e; color: #ffffff; }
 
 /* Boutons en relief, enfoncés quand ils sont actifs. */

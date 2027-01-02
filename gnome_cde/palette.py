@@ -109,6 +109,9 @@ def derive(colors, dark):
     # Biseau Motif ramené à un filet : lumière en haut, ombre en bas.
     out["light"] = "rgba(255,255,255,0.10)" if dark else "rgba(255,255,255,0.65)"
     out["shade"] = "rgba(0,0,0,0.35)" if dark else "rgba(0,0,0,0.18)"
+    # Boutons de fenêtre : un vrai biseau Motif, sur quatre côtés.
+    out["relief_light"] = "rgba(255,255,255,0.42)" if dark else "rgba(255,255,255,0.90)"
+    out["relief_shade"] = "rgba(0,0,0,0.60)" if dark else "rgba(0,0,0,0.50)"
     return out
 
 
