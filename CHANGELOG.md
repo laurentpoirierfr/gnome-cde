@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Drag launchers in the front panel to reorder pinned applications, or to pin a running
+  one.
 - New "Terminal Colors" setting, and `install --terminal`: palette colours on a dark
   background in Ghostty and Ptyxis. Open Ghostty windows change along with the desktop.
 - Window frames no longer cover the application's own background: Ptyxis palettes show

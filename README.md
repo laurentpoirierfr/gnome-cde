@@ -104,7 +104,8 @@ It replaces Ubuntu Dock, which comes back with `uninstall` or with
 `install --no-panel`. From left to right: clock (opens the calendar), your pinned
 and running applications (those that do not fit go to a star drawer), lock, workspaces, log out, then one drawer
 per application category. Right-click a launcher for the application menu,
-middle-click for a new window. In the overview, it makes way for GNOME's own
+middle-click for a new window. Drag a launcher to reorder your pinned applications, or
+to pin a running one. In the overview, it makes way for GNOME's own
 dock.
 
 ### Limitations

@@ -89,6 +89,62 @@ async function shootHover() {
     await wait(200);
 }
 
+// Glisser-déposer : réordonner, épingler une application ouverte, puis annuler.
+async function shootDrag() {
+    const front = Main.extensionManager.lookup('gnome-cde-panel@theme').stateObj._panel;
+    const seat = Clutter.get_default_backend().get_default_seat();
+    const pointer = seat.create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+    const move = (x, y) => pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+    const press = down => pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY,
+        down ? Clutter.ButtonState.PRESSED : Clutter.ButtonState.RELEASED);
+    const ids = () => front._launchers.get_children().map(b => b._app.get_id().replace('.desktop', ''));
+    const center = i => {
+        const b = front._launchers.get_child_at_index(i);
+        const [x, y] = b.get_transformed_position();
+        return [x + b.width / 2, y + b.height / 2];
+    };
+    const drag = async (from, to, name, drop = null) => {
+        const before = ids();
+        const [x1, y1] = center(from), [x2, y2] = drop ?? center(to).map((v, k) => v + (k ? 0 : Math.sign(to - from) * 6));
+        move(x1, y1);
+        await wait(150);
+        press(true);
+        await wait(80);
+        for (let i = 1; i <= 12; i++) {
+            move(x1 + (x2 - x1) * i / 12, y1 + (y2 - y1) * i / 12);
+            await wait(25);
+        }
+        await wait(300);
+        if (name)
+            await shoot(name);
+        press(false);
+        await wait(900);
+        console.log(`shots: glisser ${before[from]} (${from} vers ${drop ? 'dehors' : to})`);
+        console.log(`shots:   avant ${before.join(' ')}`);
+        console.log(`shots:   après ${ids().join(' ')}`);
+        console.log(`shots:   favoris ${global.settings.get_strv('favorite-apps').join(' ').replaceAll('.desktop', '')}`);
+    };
+    Gio.Subprocess.new(['gnome-text-editor', '--new-window'], Gio.SubprocessFlags.NONE);
+    await wait(3000);
+    console.log(`shots: favoris au départ ${global.settings.get_strv('favorite-apps').join(' ')}`);
+    await drag(0, 3, 'glisser');
+    await drag(4, 1);
+    await drag(2, 2, null, [800, 400]);
+    await drag(0, ids().length - 1);
+    await drag(ids().findIndex(id => id.includes('TextEditor')), 1, 'epingler');
+    await drag(ids().findIndex(id => id.startsWith('window:')), 0);
+    const windows = global.get_window_actors().length;
+    const [x, y] = center(ids().findIndex(id => id.includes('Calculator')));
+    move(x, y);
+    await wait(150);
+    press(true);
+    await wait(60);
+    press(false);
+    await wait(2500);
+    console.log(`shots: clic simple, fenêtres ${windows} puis ${global.get_window_actors().length}, ` +
+        `glissement en cours ${!!front._dragged}`);
+}
+
 async function shootPanel(front) {
     console.log(`shots: panneau ${front.actor.width} px sur ${global.screen_width}, ` +
         `${front._launchers.get_n_children()} lanceurs`);
@@ -283,6 +339,8 @@ async function run() {
     if (GLib.getenv('CDE_SCENE') === 'terminal')
         return shootApps('terminal');
     await launchDemos();
+    if (GLib.getenv('CDE_SCENE') === 'glisser')
+        return shootDrag();
     if (GLib.getenv('CDE_SCENE') === 'souris')
         return shootMouse();
     await shoot('bureau');

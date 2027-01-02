@@ -8,6 +8,7 @@ import St from 'gi://St';
 import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 import {AppMenu} from 'resource:///org/gnome/shell/ui/appMenu.js';
 import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
+import * as DND from 'resource:///org/gnome/shell/ui/dnd.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.js';
@@ -36,6 +37,10 @@ class FrontPanel {
         Main.uiGroup.add_child(this._tooltip);
 
         this._launchers = new St.BoxLayout({style_class: 'cde-group'});
+        this._launchers._delegate = {
+            handleDragOver: (source, _actor, x) => this._dragOver(source, x),
+            acceptDrop: source => this._drop(source),
+        };
         this._drawers = new St.BoxLayout({style_class: 'cde-group'});
         this._clock = this._buildClock();
         this._center = this._buildCenter();
@@ -208,11 +213,12 @@ class FrontPanel {
 
     // Plusieurs signaux arrivent souvent ensemble : une seule reconstruction.
     _queueRebuild() {
-        if (this._rebuildId)
+        if (this._rebuildId || this._dragged) // un glissement finit par une reconstruction
             return;
         this._rebuildId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
             this._rebuildId = 0;
-            this._rebuild();
+            if (!this._dragged)
+                this._rebuild();
             return GLib.SOURCE_REMOVE;
         });
     }
@@ -277,7 +283,72 @@ class FrontPanel {
                 this._activate(app);
         });
         button._app = app;
+        if (!app.is_window_backed()) // sans fiche installée, rien à épingler
+            this._makeDraggable(button);
         return button;
+    }
+
+    _makeDraggable(button) {
+        button._delegate = {
+            button,
+            getDragActor: () => appIcon(button._app, ICON_SIZE),
+            getDragActorSource: () => button,
+        };
+        const draggable = DND.makeDraggable(button, {timeoutThreshold: 200});
+        let origin = 0;
+        draggable.connect('drag-begin', () => {
+            this._dragged = button;
+            this._tooltip.hide();
+            origin = this._launchers.get_children().indexOf(button);
+            button.opacity = 90;
+        });
+        draggable.connect('drag-cancelled', () => this._launchers.set_child_at_index(button, origin));
+        draggable.connect('drag-end', () => {
+            this._dragged = null;
+            button.opacity = 255;
+            this._queueRebuild();
+        });
+    }
+
+    /** Lanceurs épinglés, dans l'ordre affiché, sans celui qu'on déplace. */
+    _pinnedExcept(button) {
+        return this._launchers.get_children()
+            .filter(b => b !== button && this._favorites.isFavorite(b._app.get_id()));
+    }
+
+    /** Fait suivre au lanceur la position du pointeur, parmi les applications épinglées. */
+    _dragOver(source, x) {
+        const button = source?.button;
+        if (!button || button !== this._dragged)
+            return DND.DragMotionResult.CONTINUE;
+        const rtl = this._launchers.text_direction === Clutter.TextDirection.RTL;
+        const index = this._pinnedExcept(button).filter(b => {
+            const middle = b.allocation.x1 + b.allocation.get_width() / 2;
+            return rtl ? middle > x : middle < x;
+        }).length;
+        if (this._launchers.get_child_at_index(index) !== button)
+            this._launchers.set_child_at_index(button, index);
+        return DND.DragMotionResult.MOVE_DROP;
+    }
+
+    /** Enregistre la nouvelle place ; une application seulement ouverte est épinglée. */
+    _drop(source) {
+        const button = source?.button;
+        if (!button || button !== this._dragged)
+            return false;
+        const id = button._app.get_id();
+        const pinned = this._pinnedExcept(button);
+        const index = this._launchers.get_children().indexOf(button);
+        // Des favoris peuvent manquer à l'écran, faute de place : se repérer aux voisins.
+        const order = this._favorites.getFavorites().map(app => app.get_id()).filter(other => other !== id);
+        const position = index < pinned.length
+            ? order.indexOf(pinned[index]._app.get_id())
+            : order.indexOf(pinned.at(-1)?._app.get_id()) + 1;
+        if (!this._favorites.isFavorite(id))
+            this._favorites.addFavoriteAtPos(id, position);
+        else if (this._favorites.getFavorites()[position]?.get_id() !== id)
+            this._favorites.moveFavoriteToPos(id, position);
+        return true;
     }
 
     /** Ouvre l'application ou, si elle a déjà le focus, passe à sa fenêtre suivante. */
